@@ -31,6 +31,13 @@ try {
   const [probe] = await Promise.all([page.waitForEvent('download'), page.locator('#probe').click()]);
   assert.equal(probe.suggestedFilename(), 'gripkit-opener-test.stl');
   await page.locator('[data-aid="pen"]').click();
+  for (const view of ['top', 'front', 'iso']) await page.locator(`[data-view="${view}"]`).click();
+  await page.locator('#spin').click();
+  assert.equal(await page.locator('#spin').getAttribute('aria-pressed'), 'true');
+  await page.locator('#spin').click();
+  await page.getByRole('button', { name: 'Rot' }).click();
+  assert.equal(await page.getByRole('button', { name: 'Rot' }).getAttribute('aria-pressed'), 'true');
+  assert.match(await page.locator('#weight').textContent(), /\d+ g/);
   const before = await page.locator('#size').textContent();
   await page.locator('#field-length').fill('80');
   await page.locator('#field-length').press('Tab');

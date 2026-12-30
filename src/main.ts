@@ -3,8 +3,10 @@ import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import { AIDS, buildProbe, clamp, defaults, hasProbe, toMeshData, withKernel, type Aid, type Lang, type MeshData, type Param } from './aids';
 import { CLEARANCE, decode, encode, type State } from './state';
 import { toStl } from './stl';
+import { icon } from './icons';
 import './style.css';
-import { createViewer } from './viewer';
+import { createViewer, type View } from './viewer';
+import { volume } from './volume';
 
 const UI = {
   de: {
@@ -28,6 +30,12 @@ const UI = {
     failed: 'Die Geometrie konnte nicht berechnet werden. Bitte Seite neu laden.',
     noPreview: '3D-Vorschau in diesem Browser nicht möglich. Der Download funktioniert trotzdem.',
     other: 'English',
+    iso: 'Schräg',
+    top: 'Oben',
+    front: 'Vorne',
+    spin: 'Drehen',
+    colors: 'Farbe in der Vorschau',
+    weight: 'Material: höchstens ca. {g} g PLA',
   },
   en: {
     title: 'GripKit',
@@ -50,6 +58,12 @@ const UI = {
     failed: 'The geometry could not be calculated. Please reload the page.',
     noPreview: 'No 3D preview in this browser. Downloading still works.',
     other: 'Deutsch',
+    iso: 'Angle',
+    top: 'Top',
+    front: 'Front',
+    spin: 'Spin',
+    colors: 'Preview colour',
+    weight: 'Material: about {g} g PLA at most',
   },
 } satisfies Record<Lang, Record<string, string>>;
 
@@ -89,6 +103,46 @@ function save() {
 }
 let current: MeshData | undefined;
 let viewer: ReturnType<typeof createViewer> | undefined;
+
+const COLORS: [string, Record<Lang, string>][] = [
+  ['#2f7bff', { de: 'Blau', en: 'Blue' }],
+  ['#e5484d', { de: 'Rot', en: 'Red' }],
+  ['#2fbf71', { de: 'Grün', en: 'Green' }],
+  ['#ffd23f', { de: 'Gelb', en: 'Yellow' }],
+  ['#e9edf2', { de: 'Weiß', en: 'White' }],
+  ['#3a3f47', { de: 'Schwarz', en: 'Black' }],
+];
+let color = COLORS[0][0];
+try {
+  const stored = localStorage.getItem('gripkit-color');
+  if (COLORS.some(([hex]) => hex === stored)) color = stored!;
+} catch {
+  // See restore().
+}
+
+function renderColors() {
+  $('#colors').setAttribute('aria-label', UI[lang].colors);
+  $('#colors').replaceChildren(
+    ...COLORS.map(([hex, name]) => {
+      const button = document.createElement('button');
+      button.style.background = hex;
+      button.title = name[lang];
+      button.setAttribute('aria-label', name[lang]);
+      button.setAttribute('aria-pressed', String(hex === color));
+      button.addEventListener('click', () => {
+        color = hex;
+        viewer?.color(hex);
+        try {
+          localStorage.setItem('gripkit-color', hex);
+        } catch {
+          // See restore().
+        }
+        for (const other of $('#colors').children) other.setAttribute('aria-pressed', String(other === button));
+      });
+      return button;
+    }),
+  );
+}
 
 function slider(param: Param, label: string, value: number, onChange: (value: number) => void) {
   const row = document.createElement('div');
@@ -130,6 +184,8 @@ function update(reframe = false) {
     current = part!;
     viewer?.show(current, item, reframe);
     $('#size').textContent = `${UI[lang].size}: ${current.size.map((n) => Math.round(n)).join(' × ')} mm`;
+    // Solid volume times the density of PLA; real prints with infill use less.
+    $('#weight').textContent = UI[lang].weight.replace('{g}', String(Math.ceil((volume(current.positions) / 1000) * 1.24)));
     $<HTMLButtonElement>('#download').disabled = false;
     $<HTMLButtonElement>('#probe').disabled = false;
   } catch (error) {
@@ -149,7 +205,8 @@ function renderPanel() {
   $('#aids').replaceChildren(
     ...AIDS.map((a) => {
       const button = document.createElement('button');
-      button.textContent = a.name[lang];
+      button.innerHTML = icon(a.id);
+      button.append(a.name[lang]);
       button.dataset.aid = a.id;
       button.setAttribute('aria-pressed', String(a === aid));
       button.addEventListener('click', () => {
@@ -162,6 +219,7 @@ function renderPanel() {
     }),
   );
   $('#probe').hidden = !hasProbe(aid);
+  renderColors();
   $('#help').textContent = aid.help[lang];
   $('#how').textContent = aid.print[lang];
   $('#legend').hidden = !aid.item;
@@ -234,11 +292,22 @@ $('#probe').addEventListener('click', () => {
   download(mesh, `gripkit-${aid.id}-test`);
 });
 
+for (const button of document.querySelectorAll<HTMLElement>('[data-view]')) {
+  button.addEventListener('click', () => viewer?.view(button.dataset.view as View));
+}
+
+$('#spin').addEventListener('click', () => {
+  const on = $('#spin').getAttribute('aria-pressed') !== 'true';
+  $('#spin').setAttribute('aria-pressed', String(on));
+  viewer?.spin(on);
+});
+
 restore();
 renderPanel();
 $('#status').textContent = UI[lang].loading;
 try {
   viewer = createViewer($('#viewer'));
+  viewer.color(color);
 } catch {
   $('#viewer').textContent = UI[lang].noPreview;
 }

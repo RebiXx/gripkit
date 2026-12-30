@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- New design with dark and light theme and icons for each aid
+- Better 3D preview: shadows, smooth curves, view buttons, spin
+- Preview colours and a material estimate
+
 ## 0.3.0
 
 - New aid: bottle opener for screw caps

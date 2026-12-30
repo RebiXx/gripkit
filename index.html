@@ -3,8 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Parametric 3D-printable grip aids: key turner, pen grip, built-up handle, zipper pull." />
-    <link rel="icon" href="data:," />
+    <meta name="description" content="Parametric 3D-printable grip aids: key turner, pen grip, built-up handle, zipper pull, card holder, bottle opener." />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="data:,"  />
     <title>GripKit</title>
   </head>
   <body>
@@ -28,7 +29,6 @@
           <button id="share" data-t="share"></button>
           <button id="reset" data-t="reset"></button>
         </div>
-        <p id="size"></p>
         <p id="status" role="status"></p>
         <h2 data-t="print"></h2>
         <p id="how"></p>
@@ -36,7 +36,18 @@
       </section>
       <section class="preview">
         <div id="viewer" aria-label="3D"></div>
-        <p id="legend" data-t="ghost"></p>
+        <div class="toolbar">
+          <button data-view="iso" data-t="iso"></button>
+          <button data-view="top" data-t="top"></button>
+          <button data-view="front" data-t="front"></button>
+          <button id="spin" data-t="spin" aria-pressed="false"></button>
+          <div id="colors" role="group"></div>
+        </div>
+        <div class="info">
+          <p id="size"></p>
+          <p id="weight"></p>
+          <p id="legend" data-t="ghost"></p>
+        </div>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
