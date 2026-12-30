@@ -21,13 +21,15 @@ async function open(viewport) {
 try {
   await mkdir('docs', { recursive: true });
   const page = await open({ width: 1280, height: 900 });
-  for (const id of ['key', 'pen', 'handle', 'zipper', 'cards']) {
+  for (const id of ['key', 'pen', 'handle', 'zipper', 'cards', 'opener']) {
     await page.locator(`[data-aid="${id}"]`).click();
     const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#download').click()]);
     const stl = await readFile(await download.path());
     assert.equal(stl.length, 84 + stl.readUInt32LE(80) * 50);
     await page.screenshot({ path: `docs/${id}.png` });
   }
+  const [probe] = await Promise.all([page.waitForEvent('download'), page.locator('#probe').click()]);
+  assert.equal(probe.suggestedFilename(), 'gripkit-opener-test.stl');
   await page.locator('[data-aid="pen"]').click();
   const before = await page.locator('#size').textContent();
   await page.locator('#field-length').fill('80');

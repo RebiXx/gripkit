@@ -1,6 +1,6 @@
 import Module from 'manifold-3d';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
-import { AIDS, clamp, defaults, toMeshData, withKernel, type Aid, type Lang, type MeshData, type Param } from './aids';
+import { AIDS, buildProbe, clamp, defaults, hasProbe, toMeshData, withKernel, type Aid, type Lang, type MeshData, type Param } from './aids';
 import { CLEARANCE, decode, encode, type State } from './state';
 import { toStl } from './stl';
 import './style.css';
@@ -14,6 +14,7 @@ const UI = {
     measure: 'Maße in Millimetern',
     clearance: 'Spielraum (größer = lockerer)',
     download: 'STL herunterladen',
+    probe: 'Erst Passung testen (kleines Teilstück)',
     share: 'Link kopieren',
     reset: 'Zurücksetzen',
     copied: 'Link mit deinen Maßen kopiert.',
@@ -35,6 +36,7 @@ const UI = {
     measure: 'Measurements in millimetres',
     clearance: 'Clearance (larger = looser)',
     download: 'Download STL',
+    probe: 'Test the fit first (small piece)',
     share: 'Copy link',
     reset: 'Reset',
     copied: 'Link with your measurements copied.',
@@ -129,10 +131,12 @@ function update(reframe = false) {
     viewer?.show(current, item, reframe);
     $('#size').textContent = `${UI[lang].size}: ${current.size.map((n) => Math.round(n)).join(' × ')} mm`;
     $<HTMLButtonElement>('#download').disabled = false;
+    $<HTMLButtonElement>('#probe').disabled = false;
   } catch (error) {
     console.error(error);
     $('#status').textContent = UI[lang].failed;
     $<HTMLButtonElement>('#download').disabled = true;
+    $<HTMLButtonElement>('#probe').disabled = true;
   }
 }
 
@@ -157,6 +161,7 @@ function renderPanel() {
       return button;
     }),
   );
+  $('#probe').hidden = !hasProbe(aid);
   $('#help').textContent = aid.help[lang];
   $('#how').textContent = aid.print[lang];
   $('#legend').hidden = !aid.item;
@@ -209,14 +214,24 @@ window.addEventListener('hashchange', () => {
   update(true);
 });
 
-$('#download').addEventListener('click', () => {
-  if (!current) return;
-  const url = URL.createObjectURL(new Blob([toStl(current.positions)], { type: 'model/stl' }));
+function download(mesh: MeshData, name: string) {
+  const url = URL.createObjectURL(new Blob([toStl(mesh.positions)], { type: 'model/stl' }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = `gripkit-${aid.id}.stl`;
+  link.download = `${name}.stl`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+$('#download').addEventListener('click', () => {
+  if (current) download(current, `gripkit-${aid.id}`);
+});
+
+$('#probe').addEventListener('click', () => {
+  const wasm = kernel;
+  if (!wasm) return;
+  const mesh = withKernel((keep) => toMeshData(buildProbe(wasm, keep, aid, values.get(aid.id)!, clearance)));
+  download(mesh, `gripkit-${aid.id}-test`);
 });
 
 restore();

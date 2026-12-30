@@ -20,6 +20,7 @@ For people who find small things hard to hold or turn, for example with arthriti
 | Built-up handle / Dicker Griff | Thick handle for cutlery, toothbrush, comb | end of the item |
 | Zipper pull / Reißverschluss-Anhänger | Big finger loop (needs a cord or key ring) | finger size |
 | Card holder / Spielkartenhalter | Holds playing cards in up to three rows | length, slot width |
+| Bottle opener / Flaschenöffner | Toothed lever for screw caps | cap diameter and height |
 
 Your measurements are saved in your browser, and **Copy link** shares them, for example to send a fitted design to someone with a printer.
 
@@ -40,7 +41,7 @@ npm run dev
 
 - Suggested starting point: PLA or PETG, 0.2 mm layers, 3 or more walls. These settings are not yet tested.
 - Print orientation is already set in the STL. No supports should be needed; check the slicer preview.
-- If a part is too tight or loose, change the clearance.
+- Print the small test piece first (**Test the fit first**). If it is too tight or loose, change the clearance or measurements.
 
 ## Safety
 

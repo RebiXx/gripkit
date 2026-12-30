@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- New aid: bottle opener for screw caps
+- Test pieces: print a small slice to check the fit first
+
 ## 0.2.0
 
 - New aid: playing card holder

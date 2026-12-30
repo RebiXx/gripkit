@@ -222,7 +222,59 @@ const cardHolder: Aid = {
   },
 };
 
-export const AIDS: Aid[] = [keyTurner, penGrip, handle, zipperPull, cardHolder];
+const bottleOpener: Aid = {
+  id: 'opener',
+  name: { de: 'Flaschenöffner', en: 'Bottle opener' },
+  help: {
+    de: 'Ein Hebel für Schraubdeckel an Flaschen. Zähne greifen den Deckel.',
+    en: 'A lever for screw caps on bottles. Teeth grip the cap.',
+  },
+  print: {
+    de: 'Mit der Öffnung nach oben drucken, ohne Stützen. Umdrehen, auf den Deckel setzen und am Hebel drehen.',
+    en: 'Print with the opening on top, no supports. Flip it, put it on the cap and turn the lever.',
+  },
+  params: [
+    p('cap', 'Durchmesser des Deckels', 'Cap diameter', 25, 45, 0.5, 30),
+    p('capHeight', 'Höhe des Deckels', 'Cap height', 10, 25, 0.5, 15),
+    p('length', 'Länge des Hebels', 'Lever length', 70, 130, 5, 90),
+  ],
+  build(wasm, keep, v, clearance) {
+    const radius = (v.cap + clearance) / 2;
+    const height = v.capHeight + 1; // 3 mm floor, rim ends 2 mm above the bottle collar
+    const outline = keep(keep(circle(wasm, keep, radius + 6).add(circle(wasm, keep, 10, v.length))).hull());
+    const bore = cylinder(wasm, keep, height, radius + 1, [0, 0, 3]);
+    let body = keep(keep(outline.extrude(height)).subtract(bore));
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2;
+      const at: [number, number, number] = [Math.cos(a) * (radius + 1), Math.sin(a) * (radius + 1), 3];
+      body = keep(body.add(cylinder(wasm, keep, height - 3, 1, at)));
+    }
+    return body;
+  },
+  item(wasm, keep, v, _clearance, grow) {
+    return cylinder(wasm, keep, v.capHeight, (v.cap + grow) / 2, [0, 0, 3]);
+  },
+};
+
+/** The region of each part that decides whether it fits: [corner, size]. */
+const PROBES: Record<string, (v: Values) => [[number, number, number], [number, number, number]]> = {
+  key: () => [[0, -50, 0], [3, 100, 50]],
+  pen: () => [[-50, -50, 0], [100, 100, 6]],
+  handle: (v) => [[-50, -50, v.length - 6], [100, 100, 6]],
+  opener: (v) => [[-35, -35, v.capHeight - 4], [70, 70, 5]],
+  cards: () => [[0, -10, 0], [15, 100, 60]],
+};
+
+export const hasProbe = (aid: Aid) => aid.id in PROBES;
+
+/** A small slice of the part, printed first to check the fit without wasting material. */
+export function buildProbe(wasm: ManifoldToplevel, keep: Keep, aid: Aid, v: Values, clearance: number): Manifold {
+  const [from, size] = PROBES[aid.id](v);
+  const slice = keep(aid.build(wasm, keep, v, clearance).intersect(box(wasm, keep, size, from)));
+  return keep(slice.translate([0, 0, -slice.boundingBox().min[2]]));
+}
+
+export const AIDS: Aid[] = [keyTurner, penGrip, handle, zipperPull, cardHolder, bottleOpener];
 
 export const defaults = (aid: Aid): Values => Object.fromEntries(aid.params.map((q) => [q.id, q.value]));
 
