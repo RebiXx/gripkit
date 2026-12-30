@@ -1,6 +1,7 @@
 import Module from 'manifold-3d';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import { AIDS, clamp, defaults, toMeshData, withKernel, type Aid, type Lang, type MeshData, type Param } from './aids';
+import { CLEARANCE, decode, encode, type State } from './state';
 import { toStl } from './stl';
 import './style.css';
 import { createViewer } from './viewer';
@@ -13,6 +14,10 @@ const UI = {
     measure: 'Maße in Millimetern',
     clearance: 'Spielraum (größer = lockerer)',
     download: 'STL herunterladen',
+    share: 'Link kopieren',
+    reset: 'Zurücksetzen',
+    copied: 'Link mit deinen Maßen kopiert.',
+    copyFailed: 'Kopieren nicht möglich. Bitte die Adresse aus der Adresszeile kopieren.',
     size: 'Größe des Teils',
     print: 'So geht es',
     ghost: 'Orange = dein Gegenstand',
@@ -30,6 +35,10 @@ const UI = {
     measure: 'Measurements in millimetres',
     clearance: 'Clearance (larger = looser)',
     download: 'Download STL',
+    share: 'Copy link',
+    reset: 'Reset',
+    copied: 'Link with your measurements copied.',
+    copyFailed: 'Copying is not possible. Please copy the address from the address bar.',
     size: 'Part size',
     print: 'How to use it',
     ghost: 'Orange = your object',
@@ -48,6 +57,34 @@ let lang: Lang = navigator.language.startsWith('de') ? 'de' : 'en';
 let aid: Aid = AIDS[0];
 let clearance = 0.4;
 const values = new Map(AIDS.map((a) => [a.id, defaults(a)]));
+
+function apply(state: State | undefined) {
+  if (!state) return;
+  aid = state.aid;
+  clearance = state.clearance;
+  values.set(aid.id, state.values);
+}
+
+/** A shared link wins over the last design saved in this browser. */
+function restore() {
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem('gripkit');
+  } catch {
+    // Storage can be blocked; the app works without it.
+  }
+  apply(decode(location.hash) ?? decode(saved ?? ''));
+}
+
+function save() {
+  const text = encode({ aid, values: values.get(aid.id)!, clearance });
+  history.replaceState(null, '', `#${text}`);
+  try {
+    localStorage.setItem('gripkit', text);
+  } catch {
+    // See restore().
+  }
+}
 let current: MeshData | undefined;
 let viewer: ReturnType<typeof createViewer> | undefined;
 
@@ -82,6 +119,7 @@ function update(reframe = false) {
   if (!kernel) return;
   const wasm = kernel;
   const v = values.get(aid.id)!;
+  save();
   try {
     const [part, item] = withKernel((keep) => [
       toMeshData(aid.build(wasm, keep, v, clearance)),
@@ -130,9 +168,8 @@ function renderPanel() {
     }),
   );
   if (aid.item) {
-    const fit: Param = { id: 'clearance', label: { de: '', en: '' }, min: 0.1, max: 1, step: 0.1, value: 0.4 };
     fields.push(
-      slider(fit, t.clearance, clearance, (value) => {
+      slider(CLEARANCE, t.clearance, clearance, (value) => {
         clearance = value;
         update();
       }),
@@ -147,6 +184,31 @@ $('#language').addEventListener('click', () => {
   update();
 });
 
+$('#share').addEventListener('click', async () => {
+  save();
+  try {
+    await navigator.clipboard.writeText(location.href);
+    $('#status').textContent = UI[lang].copied;
+  } catch {
+    $('#status').textContent = UI[lang].copyFailed;
+  }
+});
+
+$('#reset').addEventListener('click', () => {
+  values.set(aid.id, defaults(aid));
+  clearance = CLEARANCE.value;
+  $('#status').textContent = '';
+  renderPanel();
+  update(true);
+});
+
+// Opening another shared link in the same tab only changes the hash.
+window.addEventListener('hashchange', () => {
+  apply(decode(location.hash));
+  renderPanel();
+  update(true);
+});
+
 $('#download').addEventListener('click', () => {
   if (!current) return;
   const url = URL.createObjectURL(new Blob([toStl(current.positions)], { type: 'model/stl' }));
@@ -157,6 +219,7 @@ $('#download').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
+restore();
 renderPanel();
 $('#status').textContent = UI[lang].loading;
 try {

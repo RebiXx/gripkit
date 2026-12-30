@@ -21,7 +21,7 @@ async function open(viewport) {
 try {
   await mkdir('docs', { recursive: true });
   const page = await open({ width: 1280, height: 900 });
-  for (const id of ['key', 'pen', 'handle', 'zipper']) {
+  for (const id of ['key', 'pen', 'handle', 'zipper', 'cards']) {
     await page.locator(`[data-aid="${id}"]`).click();
     const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#download').click()]);
     const stl = await readFile(await download.path());
@@ -33,6 +33,11 @@ try {
   await page.locator('#field-length').fill('80');
   await page.locator('#field-length').press('Tab');
   assert.notEqual(await page.locator('#size').textContent(), before);
+  await page.reload();
+  await page.locator('#download:enabled').waitFor();
+  assert.equal(await page.locator('#field-length').inputValue(), '80', 'measurements survive a reload');
+  await page.locator('#reset').click();
+  assert.equal(await page.locator('#field-length').inputValue(), '50');
   await page.locator('#language').click();
   await page.getByRole('button', { name: 'Download STL' }).waitFor();
 
