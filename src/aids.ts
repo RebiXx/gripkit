@@ -256,6 +256,73 @@ const bottleOpener: Aid = {
   },
 };
 
+const bagCarrier: Aid = {
+  id: 'bag',
+  name: { de: 'Taschenträger', en: 'Bag carrier' },
+  help: {
+    de: 'Ein breiter Griff für Einkaufs- und Reisetaschen, damit die Henkel nicht in die Finger schneiden.',
+    en: 'A wide grip for shopping and travel bags, so the handles do not cut into your fingers.',
+  },
+  print: {
+    de: 'Flach drucken, mit 5 Wänden und viel Füllung. Henkel durch den unteren Spalt einfädeln. Die Tragkraft ist nicht getestet: zuerst vorsichtig mit wenig Gewicht probieren.',
+    en: 'Print flat with 5 walls and high infill. Thread the bag handles through the bottom gap. Load capacity is untested: try it carefully with little weight first.',
+  },
+  params: [
+    p('hand', 'Handbreite', 'Hand width', 70, 110, 5, 90),
+    p('strap', 'Platz für die Henkel', 'Room for the handles', 8, 24, 2, 16),
+    p('thickness', 'Dicke', 'Thickness', 10, 20, 1, 14),
+  ],
+  build(wasm, keep, v) {
+    const half = v.hand / 2;
+    const bottom = -14 - v.strap; // lower edge of the strap slot
+    const stadium = (x: number, lower: number, upper: number) => {
+      const r = (upper - lower) / 2;
+      return keep(keep(circle(wasm, keep, r, -x + r, lower + r).add(circle(wasm, keep, r, x - r, lower + r))).hull());
+    };
+    const corners = [-1, 1].flatMap((side) => [28, bottom].map((y) => circle(wasm, keep, 14, side * half, y)));
+    const outline = keep(wasm.CrossSection.hull(corners));
+    const gap = keep(keep(wasm.CrossSection.square([6, 16])).translate([-3, bottom - 15]));
+    const openings = keep(keep(stadium(half, 0, 28).add(stadium(half, bottom, -14))).add(gap));
+    return keep(keep(outline.subtract(openings)).extrude(v.thickness));
+  },
+};
+
+const CARD_THICKNESS = 0.76; // bank cards and many ID cards
+const GRIP_HEIGHT = 55;
+const CARD_DEPTH = 18;
+
+const cardGrip: Aid = {
+  id: 'ticket',
+  name: { de: 'Kartengriff', en: 'Card grip' },
+  help: {
+    de: 'Ein Griff für Bankkarte oder Fahrkarte, zum Hinhalten und Herausziehen am Automaten.',
+    en: 'A handle for a bank card or travel card, to tap it or pull it out of a machine.',
+  },
+  print: {
+    de: 'Stehend drucken, Schlitz oben. Sitzt die Karte locker, den Schlitz schmaler stellen.',
+    en: 'Print upright, slot on top. If the card is loose, make the slot narrower.',
+  },
+  params: [
+    p('card', 'Breite der Karte', 'Card width', 50, 60, 0.5, 54),
+    p('slot', 'Schlitzdicke', 'Slot thickness', 0.8, 2, 0.1, 1),
+    p('finger', 'Fingerloch', 'Finger hole', 18, 26, 1, 22),
+  ],
+  build(wasm, keep, v, clearance) {
+    const w = v.card + clearance;
+    const end = w / 2 + 4 - 6;
+    const outline = keep(keep(circle(wasm, keep, 6, -end).add(circle(wasm, keep, 6, end))).hull());
+    const body = keep(outline.extrude(GRIP_HEIGHT));
+    const slot = box(wasm, keep, [w, v.slot, CARD_DEPTH + 1], [-w / 2, -v.slot / 2, GRIP_HEIGHT - CARD_DEPTH]);
+    const round = keep(wasm.Manifold.cylinder(14, v.finger / 2, v.finger / 2, SEGMENTS, true));
+    const hole = keep(keep(round.rotate([90, 0, 0])).translate([0, 0, 19]));
+    return keep(keep(body.subtract(slot)).subtract(hole));
+  },
+  item(wasm, keep, v, _clearance, grow) {
+    const w = v.card + grow;
+    return box(wasm, keep, [w, CARD_THICKNESS, 85.6], [-w / 2, -CARD_THICKNESS / 2, GRIP_HEIGHT - CARD_DEPTH]);
+  },
+};
+
 /** The region of each part that decides whether it fits: [corner, size]. */
 const PROBES: Record<string, (v: Values) => [[number, number, number], [number, number, number]]> = {
   key: () => [[0, -50, 0], [3, 100, 50]],
@@ -263,6 +330,7 @@ const PROBES: Record<string, (v: Values) => [[number, number, number], [number, 
   handle: (v) => [[-50, -50, v.length - 6], [100, 100, 6]],
   opener: (v) => [[-35, -35, v.capHeight - 4], [70, 70, 5]],
   cards: () => [[0, -10, 0], [15, 100, 60]],
+  ticket: () => [[-40, -10, GRIP_HEIGHT - 5], [80, 20, 5]],
 };
 
 export const hasProbe = (aid: Aid) => aid.id in PROBES;
@@ -274,7 +342,7 @@ export function buildProbe(wasm: ManifoldToplevel, keep: Keep, aid: Aid, v: Valu
   return keep(slice.translate([0, 0, -slice.boundingBox().min[2]]));
 }
 
-export const AIDS: Aid[] = [keyTurner, penGrip, handle, zipperPull, cardHolder, bottleOpener];
+export const AIDS: Aid[] = [keyTurner, penGrip, handle, zipperPull, cardHolder, bottleOpener, bagCarrier, cardGrip];
 
 export const defaults = (aid: Aid): Values => Object.fromEntries(aid.params.map((q) => [q.id, q.value]));
 

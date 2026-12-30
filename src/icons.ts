@@ -5,6 +5,8 @@ const PATHS: Record<string, string> = {
   handle: '<rect x="8" y="3" width="8" height="18" rx="4"/><path d="M10 3v6h4V3"/>',
   zipper: '<circle cx="9" cy="12" r="6"/><circle cx="9" cy="12" r="3"/><path d="M14 9l5 1a2 2 0 0 1 0 4l-5 1"/>',
   cards: '<path d="M3 16h18v4H3z"/><path d="m7 16-2-11 6-1 1 12M13 16l1-12 6 1-2 11"/>',
+  bag: '<rect x="3" y="4" width="18" height="16" rx="5"/><path d="M8 9h8M7 15h10M12 15v5"/>',
+  ticket: '<rect x="5" y="11" width="14" height="10" rx="3"/><circle cx="12" cy="16" r="2.5"/><path d="M7 11V4h10v7"/>',
   opener: '<circle cx="8" cy="12" r="5"/><circle cx="8" cy="12" r="2.5"/><path d="M13 10h7a2 2 0 0 1 0 4h-7"/>',
 };
 

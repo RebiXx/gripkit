@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 (travel update)
+
+- New aid: bag carrier for shopping and travel bags
+- New aid: card grip for bank and travel cards
+
 ## 0.4.0
 
 - New design with dark and light theme and icons for each aid

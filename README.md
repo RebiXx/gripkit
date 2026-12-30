@@ -21,6 +21,8 @@ For people who find small things hard to hold or turn, for example with arthriti
 | Zipper pull / Reißverschluss-Anhänger | Big finger loop (needs a cord or key ring) | finger size |
 | Card holder / Spielkartenhalter | Holds playing cards in up to three rows | length, slot width |
 | Bottle opener / Flaschenöffner | Toothed lever for screw caps | cap diameter and height |
+| Bag carrier / Taschenträger | Wide grip for bag handles (load untested) | hand width |
+| Card grip / Kartengriff | Handle for a bank or travel card | card width |
 
 Your measurements are saved in your browser, and **Copy link** shares them, for example to send a fitted design to someone with a printer.
 
