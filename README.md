@@ -1,0 +1,60 @@
+# GripKit
+
+**Printable grip aids that fit your hand's needs and your object. No CAD needed.**
+*Griffhilfen zum Selberdrucken: messen, herunterladen, drucken.*
+
+For people who find small things hard to hold or turn, for example with arthritis, tremor or after a stroke, and for those who help them.
+
+> **Status:** first version (v0.1.0). Geometry is checked by automated tests. **Nothing has been printed or tested with users yet.** [Feedback is what this project needs most.](#feedback)
+
+**[▶ Try it in your browser](https://rebixx.github.io/gripkit/)**
+
+![Key turner in GripKit](docs/key.png)
+
+## Aids
+
+| Aid | What it does | You measure |
+| --- | --- | --- |
+| Key turner / Schlüsseldreher | Longer lever for turning a key (needs an M4 screw and nut) | key head, hole position |
+| Pen grip / Stiftverdickung | Thick triangular grip | pen diameter |
+| Built-up handle / Dicker Griff | Thick handle for cutlery, toothbrush, comb | end of the item |
+| Zipper pull / Reißverschluss-Anhänger | Big finger loop (needs a cord or key ring) | finger size |
+
+The interface is available in German and English. Everything runs in your browser.
+
+## Run it
+
+Requires Node.js 20.19 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+`npm test` checks every aid at its smallest and largest measurements: one printable solid, flat on the bed, and the measured object fits. `npm run build` creates a static site in `dist/`. `npm run e2e` (after a build) tests it in Microsoft Edge.
+
+## Printing
+
+- Suggested starting point: PLA or PETG, 0.2 mm layers, 3 or more walls. These settings are not yet tested.
+- Print orientation is already set in the STL. No supports should be needed; check the slicer preview.
+- If a part is too tight or loose, change the clearance.
+
+## Safety
+
+Not a medical device. Not for hot, sharp or safety-critical use. 3D prints have gaps that are hard to clean, so be careful with anything that goes near food or the mouth, and replace worn or cracked parts. If in doubt, ask an occupational therapist.
+
+## Related work
+
+[Makers Making Change](https://www.makersmakingchange.com/) offers a library of open assistive device designs. GripKit focuses on adjusting a few simple aids to your own measurements in the browser.
+
+## Feedback
+
+Open an issue and tell us: which aid, your printer and material, did it fit, did it help, what should change. Please do not include health details you do not want to be public.
+
+## Contributing
+
+New aids go in `src/aids.ts`: parameters, a `build` function and, where something is inserted, an `item` function. Tests pick them up automatically. Only contribute original geometry.
+
+## License
+
+[MIT](LICENSE). Built with [manifold](https://github.com/elalish/manifold) (Apache-2.0) and [three.js](https://threejs.org/) (MIT). Developed with AI assistance.

@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import { mkdir, readFile } from 'node:fs/promises';
+import { chromium } from 'playwright-core';
+import { preview } from 'vite';
+
+const server = await preview({ preview: { port: 4183 } });
+const url = server.resolvedUrls.local[0];
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL ?? 'msedge' });
+const problems = [];
+
+async function open(viewport) {
+  const context = await browser.newContext({ viewport, locale: 'de-DE', acceptDownloads: true });
+  const page = await context.newPage();
+  page.on('pageerror', (e) => problems.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
+  await page.goto(url);
+  await page.locator('#download:enabled').waitFor();
+  return page;
+}
+
+try {
+  await mkdir('docs', { recursive: true });
+  const page = await open({ width: 1280, height: 900 });
+  for (const id of ['key', 'pen', 'handle', 'zipper']) {
+    await page.locator(`[data-aid="${id}"]`).click();
+    const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#download').click()]);
+    const stl = await readFile(await download.path());
+    assert.equal(stl.length, 84 + stl.readUInt32LE(80) * 50);
+    await page.screenshot({ path: `docs/${id}.png` });
+  }
+  await page.locator('[data-aid="pen"]').click();
+  const before = await page.locator('#size').textContent();
+  await page.locator('#field-length').fill('80');
+  await page.locator('#field-length').press('Tab');
+  assert.notEqual(await page.locator('#size').textContent(), before);
+  await page.locator('#language').click();
+  await page.getByRole('button', { name: 'Download STL' }).waitFor();
+
+  const phone = await open({ width: 360, height: 800 });
+  const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  assert.ok(overflow <= 0, `mobile layout overflows by ${overflow}px`);
+  assert.deepEqual(problems, []);
+  console.log('E2E passed');
+} finally {
+  if (problems.length) console.log(problems.join('\n'));
+  await browser.close();
+  await new Promise((resolve) => server.httpServer.close(resolve));
+}

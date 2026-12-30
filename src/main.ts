@@ -1,0 +1,177 @@
+import Module from 'manifold-3d';
+import wasmUrl from 'manifold-3d/manifold.wasm?url';
+import { AIDS, clamp, defaults, toMeshData, withKernel, type Aid, type Lang, type MeshData, type Param } from './aids';
+import { toStl } from './stl';
+import './style.css';
+import { createViewer } from './viewer';
+
+const UI = {
+  de: {
+    title: 'GripKit',
+    intro: 'Griffhilfen zum Selberdrucken. Hilfe wählen, Gegenstand messen, STL herunterladen.',
+    choose: 'Welche Hilfe?',
+    measure: 'Maße in Millimetern',
+    clearance: 'Spielraum (größer = lockerer)',
+    download: 'STL herunterladen',
+    size: 'Größe des Teils',
+    print: 'So geht es',
+    ghost: 'Orange = dein Gegenstand',
+    safety:
+      'Kein Medizinprodukt und noch nicht mit Betroffenen getestet. Nicht für heiße, scharfe oder sicherheitskritische Anwendungen. 3D-Drucke lassen sich schwer hygienisch reinigen: regelmäßig prüfen und ersetzen.',
+    loading: 'Wird geladen …',
+    failed: 'Die Geometrie konnte nicht berechnet werden. Bitte Seite neu laden.',
+    noPreview: '3D-Vorschau in diesem Browser nicht möglich. Der Download funktioniert trotzdem.',
+    other: 'English',
+  },
+  en: {
+    title: 'GripKit',
+    intro: 'Printable grip aids. Pick an aid, measure your object, download the STL.',
+    choose: 'Which aid?',
+    measure: 'Measurements in millimetres',
+    clearance: 'Clearance (larger = looser)',
+    download: 'Download STL',
+    size: 'Part size',
+    print: 'How to use it',
+    ghost: 'Orange = your object',
+    safety:
+      'Not a medical device and not yet tested with users. Not for hot, sharp or safety-critical use. 3D prints are hard to clean hygienically: inspect and replace them regularly.',
+    loading: 'Loading …',
+    failed: 'The geometry could not be calculated. Please reload the page.',
+    noPreview: 'No 3D preview in this browser. Downloading still works.',
+    other: 'Deutsch',
+  },
+} satisfies Record<Lang, Record<string, string>>;
+
+const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+
+let lang: Lang = navigator.language.startsWith('de') ? 'de' : 'en';
+let aid: Aid = AIDS[0];
+let clearance = 0.4;
+const values = new Map(AIDS.map((a) => [a.id, defaults(a)]));
+let current: MeshData | undefined;
+let viewer: ReturnType<typeof createViewer> | undefined;
+
+function slider(param: Param, label: string, value: number, onChange: (value: number) => void) {
+  const row = document.createElement('div');
+  row.className = 'field';
+  const id = `field-${param.id}`;
+  row.innerHTML = `<label for="${id}"></label><input type="number" id="${id}"><input type="range" tabindex="-1" aria-hidden="true">`;
+  row.querySelector('label')!.textContent = label;
+  const [number, range] = row.querySelectorAll('input');
+  for (const input of [number, range]) {
+    input.min = String(param.min);
+    input.max = String(param.max);
+    input.step = String(param.step);
+    input.value = String(value);
+  }
+  range.addEventListener('input', () => {
+    number.value = range.value;
+    onChange(range.valueAsNumber);
+  });
+  number.addEventListener('change', () => {
+    const next = clamp(param, number.valueAsNumber);
+    number.value = range.value = String(next);
+    onChange(next);
+  });
+  return row;
+}
+
+let kernel: Awaited<ReturnType<typeof Module>> | undefined;
+
+function update(reframe = false) {
+  if (!kernel) return;
+  const wasm = kernel;
+  const v = values.get(aid.id)!;
+  try {
+    const [part, item] = withKernel((keep) => [
+      toMeshData(aid.build(wasm, keep, v, clearance)),
+      aid.item && toMeshData(aid.item(wasm, keep, v, clearance, 0)),
+    ]);
+    current = part!;
+    viewer?.show(current, item, reframe);
+    $('#size').textContent = `${UI[lang].size}: ${current.size.map((n) => Math.round(n)).join(' × ')} mm`;
+    $<HTMLButtonElement>('#download').disabled = false;
+  } catch (error) {
+    console.error(error);
+    $('#status').textContent = UI[lang].failed;
+    $<HTMLButtonElement>('#download').disabled = true;
+  }
+}
+
+function renderPanel() {
+  const t = UI[lang];
+  document.documentElement.lang = lang;
+  for (const element of document.querySelectorAll<HTMLElement>('[data-t]')) {
+    element.textContent = t[element.dataset.t as keyof typeof t];
+  }
+  $('#aids').replaceChildren(
+    ...AIDS.map((a) => {
+      const button = document.createElement('button');
+      button.textContent = a.name[lang];
+      button.dataset.aid = a.id;
+      button.setAttribute('aria-pressed', String(a === aid));
+      button.addEventListener('click', () => {
+        aid = a;
+        renderPanel();
+        $<HTMLButtonElement>(`[data-aid="${a.id}"]`).focus();
+        update(true);
+      });
+      return button;
+    }),
+  );
+  $('#help').textContent = aid.help[lang];
+  $('#how').textContent = aid.print[lang];
+  $('#legend').hidden = !aid.item;
+  const v = values.get(aid.id)!;
+  const fields = aid.params.map((param) =>
+    slider(param, param.label[lang], v[param.id], (value) => {
+      v[param.id] = value;
+      update();
+    }),
+  );
+  if (aid.item) {
+    const fit: Param = { id: 'clearance', label: { de: '', en: '' }, min: 0.1, max: 1, step: 0.1, value: 0.4 };
+    fields.push(
+      slider(fit, t.clearance, clearance, (value) => {
+        clearance = value;
+        update();
+      }),
+    );
+  }
+  $('#fields').replaceChildren(...fields);
+}
+
+$('#language').addEventListener('click', () => {
+  lang = lang === 'de' ? 'en' : 'de';
+  renderPanel();
+  update();
+});
+
+$('#download').addEventListener('click', () => {
+  if (!current) return;
+  const url = URL.createObjectURL(new Blob([toStl(current.positions)], { type: 'model/stl' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `gripkit-${aid.id}.stl`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+renderPanel();
+$('#status').textContent = UI[lang].loading;
+try {
+  viewer = createViewer($('#viewer'));
+} catch {
+  $('#viewer').textContent = UI[lang].noPreview;
+}
+Module({ locateFile: () => wasmUrl })
+  .then((wasm) => {
+    wasm.setup();
+    kernel = wasm;
+    $('#status').textContent = '';
+    update(true);
+  })
+  .catch((error) => {
+    console.error(error);
+    $('#status').textContent = UI[lang].failed;
+  });

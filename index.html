@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Parametric 3D-printable grip aids: key turner, pen grip, built-up handle, zipper pull." />
+    <link rel="icon" href="data:," />
+    <title>GripKit</title>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1 data-t="title">GripKit</h1>
+        <p data-t="intro"></p>
+      </div>
+      <button id="language" data-t="other"></button>
+    </header>
+    <main>
+      <section class="panel">
+        <h2 data-t="choose"></h2>
+        <div id="aids" class="choices"></div>
+        <p id="help"></p>
+        <h2 data-t="measure"></h2>
+        <div id="fields"></div>
+        <button id="download" class="primary" data-t="download" disabled></button>
+        <p id="size"></p>
+        <p id="status" role="status"></p>
+        <h2 data-t="print"></h2>
+        <p id="how"></p>
+        <p class="safety" data-t="safety"></p>
+      </section>
+      <section class="preview">
+        <div id="viewer" aria-label="3D"></div>
+        <p id="legend" data-t="ghost"></p>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

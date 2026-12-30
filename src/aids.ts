@@ -1,0 +1,226 @@
+/**
+ * All aids, their adjustable measurements and their geometry.
+ * Units are millimetres, Z is up, and every part is returned in its print orientation on z = 0.
+ */
+import type { CrossSection, Manifold, ManifoldToplevel } from 'manifold-3d';
+
+export type Lang = 'de' | 'en';
+export type Text = Record<Lang, string>;
+export type Values = Record<string, number>;
+
+export interface Param {
+  id: string;
+  label: Text;
+  min: number;
+  max: number;
+  step: number;
+  value: number;
+}
+
+type Keep = <T extends { delete(): void }>(object: T) => T;
+
+export interface Aid {
+  id: string;
+  name: Text;
+  help: Text;
+  print: Text;
+  params: Param[];
+  build(wasm: ManifoldToplevel, keep: Keep, v: Values, clearance: number): Manifold;
+  /** The object being held, `grow` millimetres larger than measured. Used for preview and fit tests. */
+  item?(wasm: ManifoldToplevel, keep: Keep, v: Values, clearance: number, grow: number): Manifold;
+}
+
+const p = (id: string, de: string, en: string, min: number, max: number, step: number, value: number): Param => ({
+  id,
+  label: { de, en },
+  min,
+  max,
+  step,
+  value,
+});
+
+const SEGMENTS = 96;
+const SCREW = 4.3; // hole for an M4 screw
+const KEY_WALL = 4;
+
+function box(wasm: ManifoldToplevel, keep: Keep, size: [number, number, number], at: [number, number, number]) {
+  return keep(keep(wasm.Manifold.cube(size)).translate(at));
+}
+
+function cylinder(wasm: ManifoldToplevel, keep: Keep, height: number, radius: number, at: [number, number, number]) {
+  return keep(keep(wasm.Manifold.cylinder(height, radius, radius, SEGMENTS)).translate(at));
+}
+
+function circle(wasm: ManifoldToplevel, keep: Keep, radius: number, x = 0, y = 0): CrossSection {
+  return keep(keep(wasm.CrossSection.circle(radius, SEGMENTS)).translate([x, y]));
+}
+
+const keyTurner: Aid = {
+  id: 'key',
+  name: { de: 'Schlüsseldreher', en: 'Key turner' },
+  help: {
+    de: 'Ein langer Hebel für den Schlüssel. Man braucht weniger Kraft zum Drehen.',
+    en: 'A long lever for a key, so turning needs less force.',
+  },
+  print: {
+    de: 'Flach drucken. Schlüssel einschieben und mit M4-Schraube und Mutter durch das Schlüsselloch sichern.',
+    en: 'Print flat. Slide the key in and secure it with an M4 screw and nut through the key hole.',
+  },
+  params: [
+    p('headWidth', 'Breite des Schlüsselkopfs', 'Key head width', 15, 40, 0.5, 25),
+    p('headThickness', 'Dicke des Schlüsselkopfs', 'Key head thickness', 1.5, 10, 0.1, 2.5),
+    p('holeFromTop', 'Lochmitte bis Kopfende', 'Hole centre to end of head', 3, 20, 0.5, 6),
+    p('length', 'Länge des Griffs', 'Handle length', 60, 120, 5, 80),
+  ],
+  build(wasm, keep, v, clearance) {
+    const w = v.headWidth + clearance;
+    const t = v.headThickness + clearance;
+    const depth = v.holeFromTop + 6;
+    const width = w + 10;
+    const height = t + KEY_WALL * 2;
+    const straight = keep(keep(wasm.CrossSection.square([v.length - width / 2, width])).translate([0, -width / 2]));
+    const outline = keep(straight.add(circle(wasm, keep, width / 2, v.length - width / 2)));
+    const body = keep(outline.extrude(height));
+    const slot = box(wasm, keep, [depth + 1, w, t], [-1, -w / 2, KEY_WALL]);
+    const hole = cylinder(wasm, keep, height + 2, SCREW / 2, [depth - v.holeFromTop, 0, -1]);
+    return keep(keep(body.subtract(slot)).subtract(hole));
+  },
+  item(wasm, keep, v, clearance, grow) {
+    const depth = v.holeFromTop + 6;
+    const w = v.headWidth + grow;
+    const t = v.headThickness + grow;
+    const z = KEY_WALL + (v.headThickness + clearance) / 2 - t / 2;
+    const head = box(wasm, keep, [depth, w, t], [0, -w / 2, z]);
+    const blade = box(wasm, keep, [28, 8, t], [-28, -4, z]);
+    const hole = cylinder(wasm, keep, t + 2, SCREW / 2, [depth - v.holeFromTop, 0, z - 1]);
+    return keep(keep(head.add(blade)).subtract(hole));
+  },
+};
+
+const penGrip: Aid = {
+  id: 'pen',
+  name: { de: 'Stiftverdickung', en: 'Pen grip' },
+  help: {
+    de: 'Macht dünne Stifte dicker und dreieckig, damit sie leichter zu halten sind.',
+    en: 'Makes thin pens thicker and triangular so they are easier to hold.',
+  },
+  print: { de: 'Stehend drucken, ohne Stützen. Stift durchschieben.', en: 'Print upright, no supports. Push the pen through.' },
+  params: [
+    p('pen', 'Durchmesser des Stifts', 'Pen diameter', 6, 18, 0.1, 9),
+    p('outer', 'Dicke des Griffs', 'Grip size', 20, 40, 1, 28),
+    p('length', 'Länge des Griffs', 'Grip length', 30, 80, 5, 50),
+  ],
+  build(wasm, keep, v, clearance) {
+    // Large pens enlarge the grip so the wall never gets thinner than 2.5 mm.
+    const size = Math.max(v.outer, (v.pen + clearance + 5) / 0.72);
+    const corner = (degrees: number) => {
+      const a = (degrees * Math.PI) / 180;
+      return circle(wasm, keep, size * 0.22, Math.cos(a) * size * 0.28, Math.sin(a) * size * 0.28);
+    };
+    const outline = keep(keep(keep(corner(90).add(corner(210))).add(corner(330))).hull());
+    const body = keep(outline.extrude(v.length));
+    return keep(body.subtract(cylinder(wasm, keep, v.length + 2, (v.pen + clearance) / 2, [0, 0, -1])));
+  },
+  item(wasm, keep, v, _clearance, grow) {
+    return cylinder(wasm, keep, v.length + 50, (v.pen + grow) / 2, [0, 0, -15]);
+  },
+};
+
+const handle: Aid = {
+  id: 'handle',
+  name: { de: 'Dicker Griff', en: 'Built-up handle' },
+  help: {
+    de: 'Ein dicker Griff zum Aufstecken auf Besteck, Zahnbürste oder Kamm. Die flache Seite verhindert das Wegrollen.',
+    en: 'A thick handle for cutlery, a toothbrush or a comb. The flat side stops it rolling away.',
+  },
+  print: {
+    de: 'Stehend drucken, Öffnung oben. Sitzt etwas locker, hilft ein Streifen Klebeband am Gegenstand.',
+    en: 'Print upright, opening on top. If it is loose, wrap some tape around the item.',
+  },
+  params: [
+    p('width', 'Breite am Ende des Gegenstands', 'Item width', 5, 25, 0.5, 12),
+    p('thickness', 'Dicke am Ende des Gegenstands', 'Item thickness', 2, 15, 0.5, 5),
+    p('depth', 'Wie tief einstecken', 'Insert depth', 30, 60, 5, 45),
+    p('diameter', 'Dicke des Griffs', 'Handle diameter', 28, 45, 1, 34),
+    p('length', 'Länge des Griffs', 'Handle length', 90, 130, 5, 110),
+  ],
+  build(wasm, keep, v, clearance) {
+    const w = v.width + clearance;
+    const t = v.thickness + clearance;
+    const size = Math.max(v.diameter, (Math.hypot(w, t) / 2 + 3) / 0.4);
+    const half = keep(keep(wasm.CrossSection.square([size, size])).translate([-size / 2, -size * 0.4]));
+    const outline = keep(circle(wasm, keep, size / 2).intersect(half));
+    const chamfer = keep(keep(outline.scale([0.85, 0.85])).extrude(3, 0, 0, [1 / 0.85, 1 / 0.85]));
+    const shaft = keep(keep(outline.extrude(v.length - 3)).translate([0, 0, 3]));
+    const socket = box(wasm, keep, [w, t, v.depth + 1], [-w / 2, -t / 2, v.length - v.depth]);
+    return keep(keep(chamfer.add(shaft)).subtract(socket));
+  },
+  item(wasm, keep, v, _clearance, grow) {
+    const w = v.width + grow;
+    const t = v.thickness + grow;
+    return box(wasm, keep, [w, t, v.depth + 45], [-w / 2, -t / 2, v.length - v.depth]);
+  },
+};
+
+const zipperPull: Aid = {
+  id: 'zipper',
+  name: { de: 'Reißverschluss-Anhänger', en: 'Zipper pull' },
+  help: {
+    de: 'Eine große Schlaufe für den Finger, wenn der kleine Schieber schwer zu greifen ist.',
+    en: 'A big finger loop for zippers that are hard to pinch.',
+  },
+  print: {
+    de: 'Flach drucken. Mit einer Schnur oder einem kleinen Schlüsselring am Reißverschluss befestigen.',
+    en: 'Print flat. Attach to the zipper with a cord or a small key ring.',
+  },
+  params: [
+    p('finger', 'Fingerloch', 'Finger hole', 18, 35, 1, 25),
+    p('thickness', 'Dicke', 'Thickness', 3, 8, 0.5, 5),
+    p('cord', 'Loch für Schnur oder Ring', 'Cord or ring hole', 3, 8, 0.5, 4),
+  ],
+  build(wasm, keep, v) {
+    const big = v.finger / 2 + 5;
+    const small = v.cord / 2 + 4;
+    const distance = big + small + 4;
+    const outline = keep(keep(circle(wasm, keep, big).add(circle(wasm, keep, small, distance))).hull());
+    const body = keep(outline.extrude(v.thickness));
+    const fingerHole = cylinder(wasm, keep, v.thickness + 2, v.finger / 2, [0, 0, -1]);
+    const cordHole = cylinder(wasm, keep, v.thickness + 2, v.cord / 2, [distance, 0, -1]);
+    return keep(keep(body.subtract(fingerHole)).subtract(cordHole));
+  },
+};
+
+export const AIDS: Aid[] = [keyTurner, penGrip, handle, zipperPull];
+
+export const defaults = (aid: Aid): Values => Object.fromEntries(aid.params.map((q) => [q.id, q.value]));
+
+/** Keeps a typed value inside the allowed range. */
+export const clamp = (param: Param, value: number) =>
+  Number.isFinite(value) ? Math.min(param.max, Math.max(param.min, value)) : param.value;
+
+export interface MeshData {
+  positions: Float32Array; // three corners per triangle
+  size: [number, number, number];
+}
+
+/** Runs a geometry function and frees the WebAssembly memory afterwards. */
+export function withKernel<T>(run: (keep: Keep) => T): T {
+  const trash: { delete(): void }[] = [];
+  const keep: Keep = (object) => {
+    trash.push(object);
+    return object;
+  };
+  try {
+    return run(keep);
+  } finally {
+    trash.forEach((object) => object.delete());
+  }
+}
+
+export function toMeshData(solid: Manifold): MeshData {
+  const { numProp, vertProperties, triVerts } = solid.getMesh();
+  const positions = new Float32Array(triVerts.length * 3);
+  triVerts.forEach((vertex, i) => positions.set(vertProperties.subarray(vertex * numProp, vertex * numProp + 3), i * 3));
+  const { min, max } = solid.boundingBox();
+  return { positions, size: [max[0] - min[0], max[1] - min[1], max[2] - min[2]] };
+}
