@@ -190,7 +190,39 @@ const zipperPull: Aid = {
   },
 };
 
-export const AIDS: Aid[] = [keyTurner, penGrip, handle, zipperPull];
+const cardHolder: Aid = {
+  id: 'cards',
+  name: { de: 'Spielkartenhalter', en: 'Card holder' },
+  help: {
+    de: 'Hält Spielkarten, damit man sie nicht selbst in der Hand halten muss.',
+    en: 'Holds playing cards so you do not have to.',
+  },
+  print: {
+    de: 'Flach auf der Unterseite drucken, ohne Stützen. Karten in die schrägen Schlitze stecken.',
+    en: 'Print on its base, no supports. Put the cards into the angled slots.',
+  },
+  params: [
+    p('length', 'Länge', 'Length', 120, 220, 10, 180),
+    p('slot', 'Schlitzbreite', 'Slot width', 1.5, 4, 0.5, 2.5),
+    p('rows', 'Anzahl Reihen', 'Number of rows', 1, 3, 1, 2),
+  ],
+  build(wasm, keep, v) {
+    const row = 16;
+    const height = (i: number) => 18 + i * 10; // back rows sit higher so all cards stay visible
+    let body = box(wasm, keep, [v.length, v.rows * row, height(0)], [0, 0, 0]);
+    for (let i = 1; i < v.rows; i++) {
+      body = keep(body.add(box(wasm, keep, [v.length, (v.rows - i) * row, height(i)], [0, i * row, 0])));
+    }
+    for (let i = 0; i < v.rows; i++) {
+      const slot = box(wasm, keep, [v.length + 2, v.slot, 16], [-1, -v.slot / 2, 0]);
+      const tilted = keep(keep(slot.rotate([-10, 0, 0])).translate([0, i * row + 7, height(i) - 12]));
+      body = keep(body.subtract(tilted));
+    }
+    return body;
+  },
+};
+
+export const AIDS: Aid[] = [keyTurner, penGrip, handle, zipperPull, cardHolder];
 
 export const defaults = (aid: Aid): Values => Object.fromEntries(aid.params.map((q) => [q.id, q.value]));
 
