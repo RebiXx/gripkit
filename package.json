@@ -1,11 +1,13 @@
 {
   "name": "gripkit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Parametric, 3D-printable grip aids, customized in the browser.",
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=20.19" },
+  "engines": {
+    "node": ">=20.19"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

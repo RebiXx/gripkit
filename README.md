@@ -19,6 +19,9 @@ For people who find small things hard to hold or turn, for example with arthriti
 | Pen grip / Stiftverdickung | Thick triangular grip | pen diameter |
 | Built-up handle / Dicker Griff | Thick handle for cutlery, toothbrush, comb | end of the item |
 | Zipper pull / Reißverschluss-Anhänger | Big finger loop (needs a cord or key ring) | finger size |
+| Card holder / Spielkartenhalter | Holds playing cards in up to three rows | length, slot width |
+
+Your measurements are saved in your browser, and **Copy link** shares them, for example to send a fitted design to someone with a printer.
 
 The interface is available in German and English. Everything runs in your browser.
 
