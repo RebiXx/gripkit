@@ -55,3 +55,7 @@ button:disabled { opacity: .5; cursor: wait; }
 }
 @media (prefers-reduced-motion: reduce) { button { transition: none; } }
 #report { display: block; margin-top: .6rem; text-align: center; color: inherit; } 
+
+dialog { width: min(40rem, 94vw); max-height: 92vh; overflow: auto; color: CanvasText; background: Canvas; }
+dialog select, dialog input { display: block; max-width: 100%; margin-bottom: .6rem; }
+#photo-canvas { display: block; width: 100%; height: auto; margin-bottom: .6rem; cursor: crosshair; touch-action: manipulation; }

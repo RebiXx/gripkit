@@ -23,6 +23,7 @@
         <div id="aids" class="choices"></div>
         <p id="help"></p>
         <h2 data-t="measure"></h2>
+        <button id="photo-open" class="wide" data-t="photo"></button>
         <div id="fields"></div>
         <button id="download" class="primary" data-t="download" disabled></button>
         <button id="probe" class="wide" data-t="probe" disabled></button>
@@ -52,6 +53,16 @@
         </div>
       </section>
     </main>
+    <dialog id="photo-dialog">
+      <p id="photo-intro"></p>
+      <input id="photo-file" type="file" accept="image/*" />
+      <select id="photo-target"></select>
+      <p id="photo-step" role="status"></p>
+      <canvas id="photo-canvas"></canvas>
+      <button id="photo-apply"></button>
+      <button id="photo-again"></button>
+      <button id="photo-close"></button>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

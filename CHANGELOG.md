@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- Measure with a phone photo, using a bank-card-sized card as reference
+
 ## 1.0.0
 
 - First complete release: twelve adjustable aids, fit test pieces, share links, print reports

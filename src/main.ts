@@ -5,6 +5,7 @@ import { CLEARANCE, decode, encode, type State } from './state';
 import { toStl } from './stl';
 import { icon } from './icons';
 import './style.css';
+import './photo';
 import { createViewer, type View } from './viewer';
 import { volume } from './volume';
 
@@ -20,6 +21,7 @@ const UI = {
     download: 'STL herunterladen',
     probe: 'Erst Passung testen (kleines Teilstück)',
     share: 'Link kopieren',
+    photo: 'Ohne Messschieber: per Foto messen',
     report: 'Druckbericht senden (GitHub, öffentlich)',
     reset: 'Zurücksetzen',
     copied: 'Link mit deinen Maßen kopiert.',
@@ -51,6 +53,7 @@ const UI = {
     download: 'Download STL',
     probe: 'Test the fit first (small piece)',
     share: 'Copy link',
+    photo: 'No caliper? Measure with a photo',
     report: 'Send a print report (GitHub, public)',
     reset: 'Reset',
     copied: 'Link with your measurements copied.',

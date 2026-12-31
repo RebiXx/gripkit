@@ -33,6 +33,13 @@ try {
   await page.locator('#filter-all').click();
   assert.equal(await page.locator('[data-aid]').count(), 12);
   assert.match(await page.locator('#report').getAttribute('href'), /issues\/new\?title=Print/);
+  await page.locator('#photo-open').click();
+  await page.locator('#photo-file').setInputFiles('docs/pen.png');
+  const canvas = page.locator('#photo-canvas');
+  await page.waitForFunction(() => document.querySelector('#photo-canvas').width > 0);
+  for (const x of [20, 220, 40, 140]) await canvas.click({ position: { x, y: 50 } });
+  assert.match(await page.locator('#photo-step').textContent(), /4[23]\.\d mm/);
+  await page.locator('#photo-close').click();
   const [probe] = await Promise.all([page.waitForEvent('download'), page.locator('#probe').click()]);
   assert.equal(probe.suggestedFilename(), 'gripkit-opener-test.stl');
   await page.locator('[data-aid="pen"]').click();
