@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0
+
+- New aid: ring pull opener for cans with a pull tab
+
 ## 0.6.0
 
 - New aid: tube squeezer, a winding key for toothpaste and cream tubes

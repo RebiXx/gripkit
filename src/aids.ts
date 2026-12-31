@@ -361,6 +361,47 @@ const tubeKey: Aid = {
   },
 };
 
+const LEVER_HEIGHT = 7;
+const RAMP = 18;
+
+const ringPull: Aid = {
+  id: 'ringpull',
+  name: { de: 'Laschenöffner', en: 'Ring pull opener' },
+  help: {
+    de: 'Flacher Hebel für Dosen mit Lasche. Die Fingernägel werden nicht gebraucht.',
+    en: 'A flat lever for cans with a pull tab, so you do not need your fingernails.',
+  },
+  print: {
+    de: 'Flach drucken, ohne Stützen. Die dünne Spitze unter die Lasche schieben und den Griff nach unten drücken.',
+    en: 'Print flat, no supports. Slide the thin tip under the tab and push the handle down.',
+  },
+  params: [
+    p('length', 'Länge des Hebels', 'Lever length', 70, 130, 5, 95),
+    p('width', 'Breite des Griffs', 'Handle width', 20, 35, 1, 26),
+    p('tip', 'Dicke der Spitze', 'Tip thickness', 0.8, 2.5, 0.1, 1.4),
+  ],
+  build(wasm, keep, v) {
+    const r = v.width / 2;
+    const bar = keep(keep(wasm.CrossSection.square([v.length - r, v.width])).translate([0, -r]));
+    const outline = keep(bar.add(circle(wasm, keep, r, v.length - r)));
+    const plan = keep(keep(outline.subtract(circle(wasm, keep, r * 0.5, v.length - r))).extrude(LEVER_HEIGHT));
+    const side = keep(
+      new wasm.CrossSection([
+        [
+          [0, 0],
+          [v.length, 0],
+          [v.length, LEVER_HEIGHT],
+          [RAMP, LEVER_HEIGHT],
+          [0, v.tip],
+        ],
+      ]),
+    );
+    const span = v.width + 2;
+    const wedge = keep(keep(keep(side.extrude(span)).rotate([90, 0, 0])).translate([0, span / 2, 0]));
+    return keep(plan.intersect(wedge));
+  },
+};
+
 /** The region of each part that decides whether it fits: [corner, size]. */
 const PROBES: Record<string, (v: Values) => [[number, number, number], [number, number, number]]> = {
   key: () => [[0, -50, 0], [3, 100, 50]],
@@ -381,7 +422,7 @@ export function buildProbe(wasm: ManifoldToplevel, keep: Keep, aid: Aid, v: Valu
   return keep(slice.translate([0, 0, -slice.boundingBox().min[2]]));
 }
 
-export const AIDS: Aid[] = [keyTurner, penGrip, handle, zipperPull, cardHolder, bottleOpener, bagCarrier, cardGrip, tubeKey];
+export const AIDS: Aid[] = [keyTurner, penGrip, handle, zipperPull, cardHolder, bottleOpener, bagCarrier, cardGrip, tubeKey, ringPull];
 
 export const defaults = (aid: Aid): Values => Object.fromEntries(aid.params.map((q) => [q.id, q.value]));
 

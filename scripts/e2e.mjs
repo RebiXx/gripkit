@@ -21,7 +21,7 @@ async function open(viewport) {
 try {
   await mkdir('docs', { recursive: true });
   const page = await open({ width: 1280, height: 900 });
-  for (const id of ['key', 'pen', 'handle', 'zipper', 'cards', 'bag', 'ticket', 'tube', 'opener']) {
+  for (const id of ['key', 'pen', 'handle', 'zipper', 'cards', 'bag', 'ticket', 'tube', 'ringpull', 'opener']) {
     await page.locator(`[data-aid="${id}"]`).click();
     const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#download').click()]);
     const stl = await readFile(await download.path());

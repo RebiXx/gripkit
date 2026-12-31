@@ -5,7 +5,7 @@
 
 For people who find small things hard to hold or turn, for example with arthritis, tremor or after a stroke, and for those who help them.
 
-> **Status:** early version (v0.6.0). Geometry is checked by automated tests. **Nothing has been printed or tested with users yet.** [Feedback is what this project needs most.](#feedback)
+> **Status:** early version (v0.7.0). Geometry is checked by automated tests. **Nothing has been printed or tested with users yet.** [Feedback is what this project needs most.](#feedback)
 
 **[▶ Try it in your browser](https://rebixx.github.io/gripkit/)**
 
@@ -24,6 +24,7 @@ For people who find small things hard to hold or turn, for example with arthriti
 | Bag carrier / Taschenträger | Wide grip for bag handles (load untested) | hand width |
 | Card grip / Kartengriff | Handle for a bank or travel card | card width |
 | Tube squeezer / Tubenquetscher | Winding key that rolls up a tube | flat end of the tube |
+| Ring pull opener / Laschenöffner | Flat lever that lifts the tab on a can (strength untested) | nothing, choose the size |
 
 Your measurements are saved in your browser, and **Copy link** shares them, for example to send a fitted design to someone with a printer.
 
