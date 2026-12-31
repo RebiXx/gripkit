@@ -323,6 +323,44 @@ const cardGrip: Aid = {
   },
 };
 
+const TUBE_WALL = 5;
+const TUBE_HEIGHT = 12;
+
+const tubeKey: Aid = {
+  id: 'tube',
+  name: { de: 'Tubenquetscher', en: 'Tube squeezer' },
+  help: {
+    de: 'Drehschlüssel zum Aufrollen von Tuben. Drehen statt kräftig drücken.',
+    en: 'A winding key that rolls up a tube, so you can turn instead of squeezing hard.',
+  },
+  print: {
+    de: 'Flach drucken, ohne Stützen. Das flache Tubenende durch den Schlitz schieben und aufrollen.',
+    en: 'Print flat, no supports. Push the flat end of the tube through the slot and roll it up.',
+  },
+  params: [
+    p('width', 'Breite des flachen Tubenendes', 'Width of the flat tube end', 20, 60, 0.5, 35),
+    p('thickness', 'Dicke des flachen Tubenendes', 'Thickness of the flat tube end', 0.5, 4, 0.1, 1.5),
+    p('grip', 'Größe des Drehgriffs', 'Turning grip size', 30, 55, 1, 40),
+  ],
+  build(wasm, keep, v, clearance) {
+    const w = v.width + clearance;
+    const t = v.thickness + clearance;
+    const half = t / 2 + TUBE_WALL;
+    const end = w / 2 + TUBE_WALL;
+    const bar = keep(keep(wasm.CrossSection.square([end * 2, half * 2])).translate([-end, -half]));
+    const outline = keep(
+      keep(bar.add(circle(wasm, keep, half, -end))).add(circle(wasm, keep, v.grip / 2, end + v.grip * 0.35)),
+    );
+    const body = keep(outline.extrude(TUBE_HEIGHT));
+    return keep(body.subtract(box(wasm, keep, [w, t, TUBE_HEIGHT + 2], [-w / 2, -t / 2, -1])));
+  },
+  item(wasm, keep, v, _clearance, grow) {
+    const w = v.width + grow;
+    const t = v.thickness + grow;
+    return box(wasm, keep, [w, t, TUBE_HEIGHT + 30], [-w / 2, -t / 2, -15]);
+  },
+};
+
 /** The region of each part that decides whether it fits: [corner, size]. */
 const PROBES: Record<string, (v: Values) => [[number, number, number], [number, number, number]]> = {
   key: () => [[0, -50, 0], [3, 100, 50]],
@@ -330,6 +368,7 @@ const PROBES: Record<string, (v: Values) => [[number, number, number], [number, 
   handle: (v) => [[-50, -50, v.length - 6], [100, 100, 6]],
   opener: (v) => [[-35, -35, v.capHeight - 4], [70, 70, 5]],
   cards: () => [[0, -10, 0], [15, 100, 60]],
+  tube: () => [[-50, -10, 0], [100, 20, 3]],
   ticket: () => [[-40, -10, GRIP_HEIGHT - 5], [80, 20, 5]],
 };
 
@@ -342,7 +381,7 @@ export function buildProbe(wasm: ManifoldToplevel, keep: Keep, aid: Aid, v: Valu
   return keep(slice.translate([0, 0, -slice.boundingBox().min[2]]));
 }
 
-export const AIDS: Aid[] = [keyTurner, penGrip, handle, zipperPull, cardHolder, bottleOpener, bagCarrier, cardGrip];
+export const AIDS: Aid[] = [keyTurner, penGrip, handle, zipperPull, cardHolder, bottleOpener, bagCarrier, cardGrip, tubeKey];
 
 export const defaults = (aid: Aid): Values => Object.fromEntries(aid.params.map((q) => [q.id, q.value]));
 

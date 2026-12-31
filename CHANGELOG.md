@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+
+- New aid: tube squeezer, a winding key for toothpaste and cream tubes
+
 ## 0.5.0 (travel update)
 
 - New aid: bag carrier for shopping and travel bags
