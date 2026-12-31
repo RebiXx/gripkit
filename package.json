@@ -1,6 +1,6 @@
 {
   "name": "gripkit",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "private": true,
   "description": "Parametric, 3D-printable grip aids, customized in the browser.",
   "license": "MIT",

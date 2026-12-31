@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1
+
+- Plug grip: finger loops enlarged from 11 to 22 mm so a finger fits
+
 ## 0.8.0 (travel update 2)
 
 - New aids: plug grip and straw holder

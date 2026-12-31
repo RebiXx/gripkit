@@ -403,6 +403,7 @@ const ringPull: Aid = {
 };
 
 const PLUG_HEIGHT = 10;
+const FINGER_HOLE = 11; // radius, so a finger fits through
 
 const plugGrip: Aid = {
   id: 'usb',
@@ -422,9 +423,9 @@ const plugGrip: Aid = {
   build(wasm, keep, v, clearance) {
     const w = v.width + clearance;
     const t = v.thickness + clearance;
-    const x = w / 2 + 12;
-    const outline = keep(keep(circle(wasm, keep, 9, -x).add(circle(wasm, keep, 9, x))).hull());
-    const loops = keep(keep(outline.subtract(circle(wasm, keep, 5.5, -x))).subtract(circle(wasm, keep, 5.5, x)));
+    const x = w / 2 + FINGER_HOLE + 4;
+    const outline = keep(keep(circle(wasm, keep, FINGER_HOLE + 3.5, -x).add(circle(wasm, keep, FINGER_HOLE + 3.5, x))).hull());
+    const loops = keep(keep(outline.subtract(circle(wasm, keep, FINGER_HOLE, -x))).subtract(circle(wasm, keep, FINGER_HOLE, x)));
     const body = keep(loops.extrude(PLUG_HEIGHT));
     const slot = box(wasm, keep, [w, t, PLUG_HEIGHT + 2], [-w / 2, -t / 2, -1]);
     // Pilot hole for an M3 screw that clamps the plug, so the grip cannot slide off when pulled.
