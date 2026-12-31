@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0
+
+- Button to send a print report with the current aid and measurements
+- Plug grip: instructions name the screw length (M3x16)
+
 ## 0.8.1
 
 - Plug grip: finger loops enlarged from 11 to 22 mm so a finger fits

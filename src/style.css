@@ -54,3 +54,4 @@ button:disabled { opacity: .5; cursor: wait; }
   .preview { position: relative; order: -1; height: 68vh; min-height: 460px; border-left: 0; border-bottom: 1px solid var(--line); }
 }
 @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+#report { display: block; margin-top: .6rem; text-align: center; color: inherit; } 

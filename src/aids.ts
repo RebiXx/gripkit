@@ -413,8 +413,8 @@ const plugGrip: Aid = {
     en: 'Two finger loops to pull out USB and charging cables. Not for mains plugs.',
   },
   print: {
-    de: 'Flach drucken. Über die Steckerspitze auf das Gehäuse schieben und mit einer kurzen M3-Schraube leicht festklemmen.',
-    en: 'Print flat. Slide it over the plug tip onto the housing and clamp it gently with a short M3 screw.',
+    de: 'Flach drucken. Über die Steckerspitze auf das Gehäuse schieben und mit einer M3×16-Schraube leicht festklemmen.',
+    en: 'Print flat. Slide it over the plug tip onto the housing and clamp it gently with an M3×16 screw.',
   },
   params: [
     p('width', 'Breite des Steckergehäuses', 'Plug housing width', 7, 18, 0.1, 11),

@@ -32,6 +32,7 @@ try {
   assert.equal(await page.locator('[data-aid]').count(), 6);
   await page.locator('#filter-all').click();
   assert.equal(await page.locator('[data-aid]').count(), 12);
+  assert.match(await page.locator('#report').getAttribute('href'), /issues\/new\?title=Print/);
   const [probe] = await Promise.all([page.waitForEvent('download'), page.locator('#probe').click()]);
   assert.equal(probe.suggestedFilename(), 'gripkit-opener-test.stl');
   await page.locator('[data-aid="pen"]').click();

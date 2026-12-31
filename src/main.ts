@@ -20,6 +20,7 @@ const UI = {
     download: 'STL herunterladen',
     probe: 'Erst Passung testen (kleines Teilstück)',
     share: 'Link kopieren',
+    report: 'Druckbericht senden (GitHub, öffentlich)',
     reset: 'Zurücksetzen',
     copied: 'Link mit deinen Maßen kopiert.',
     copyFailed: 'Kopieren nicht möglich. Bitte die Adresse aus der Adresszeile kopieren.',
@@ -50,6 +51,7 @@ const UI = {
     download: 'Download STL',
     probe: 'Test the fit first (small piece)',
     share: 'Copy link',
+    report: 'Send a print report (GitHub, public)',
     reset: 'Reset',
     copied: 'Link with your measurements copied.',
     copyFailed: 'Copying is not possible. Please copy the address from the address bar.',
@@ -101,6 +103,9 @@ function restore() {
 function save() {
   const text = encode({ aid, values: values.get(aid.id)!, clearance });
   history.replaceState(null, '', `#${text}`);
+  const body = `${location.href}\n\nPrinter / Drucker:\nMaterial:\nDid it fit? / Hat es gepasst?\nDid it help? / Hat es geholfen?\nWhat should change? / Was soll anders sein?`;
+  $<HTMLAnchorElement>('#report').href =
+    `https://github.com/RebiXx/gripkit/issues/new?${new URLSearchParams({ title: `Print report: ${aid.id}`, body })}`;
   try {
     localStorage.setItem('gripkit', text);
   } catch {
