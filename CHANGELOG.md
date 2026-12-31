@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0 (travel update 2)
+
+- New aids: plug grip and straw holder
+- Filter for travel aids
+
 ## 0.7.0
 
 - New aid: ring pull opener for cans with a pull tab

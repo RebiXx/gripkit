@@ -11,6 +11,8 @@ import { volume } from './volume';
 const UI = {
   de: {
     title: 'GripKit',
+    all: 'Alle',
+    travel: 'Reise',
     intro: 'Griffhilfen zum Selberdrucken. Hilfe wählen, Gegenstand messen, STL herunterladen.',
     choose: 'Welche Hilfe?',
     measure: 'Maße in Millimetern',
@@ -39,6 +41,8 @@ const UI = {
   },
   en: {
     title: 'GripKit',
+    all: 'All',
+    travel: 'Travel',
     intro: 'Printable grip aids. Pick an aid, measure your object, download the STL.',
     choose: 'Which aid?',
     measure: 'Measurements in millimetres',
@@ -72,6 +76,8 @@ const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>
 let lang: Lang = navigator.language.startsWith('de') ? 'de' : 'en';
 let aid: Aid = AIDS[0];
 let clearance = 0.4;
+let travelOnly = false;
+const TRAVEL = ['zipper', 'bag', 'ticket', 'tube', 'usb', 'straw'];
 const values = new Map(AIDS.map((a) => [a.id, defaults(a)]));
 
 function apply(state: State | undefined) {
@@ -202,8 +208,21 @@ function renderPanel() {
   for (const element of document.querySelectorAll<HTMLElement>('[data-t]')) {
     element.textContent = t[element.dataset.t as keyof typeof t];
   }
+  $('#filter').replaceChildren(
+    ...[false, true].map((only) => {
+      const button = document.createElement('button');
+      button.id = only ? 'filter-travel' : 'filter-all';
+      button.textContent = only ? t.travel : t.all;
+      button.setAttribute('aria-pressed', String(only === travelOnly));
+      button.addEventListener('click', () => {
+        travelOnly = only;
+        renderPanel();
+      });
+      return button;
+    }),
+  );
   $('#aids').replaceChildren(
-    ...AIDS.map((a) => {
+    ...AIDS.filter((a) => !travelOnly || TRAVEL.includes(a.id)).map((a) => {
       const button = document.createElement('button');
       button.innerHTML = icon(a.id);
       button.append(a.name[lang]);

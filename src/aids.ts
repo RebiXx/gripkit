@@ -402,6 +402,80 @@ const ringPull: Aid = {
   },
 };
 
+const PLUG_HEIGHT = 10;
+
+const plugGrip: Aid = {
+  id: 'usb',
+  name: { de: 'Steckergriff', en: 'Plug grip' },
+  help: {
+    de: 'Zwei Fingerschlaufen, um USB- und Ladekabel abzuziehen. Nicht für Netzstecker.',
+    en: 'Two finger loops to pull out USB and charging cables. Not for mains plugs.',
+  },
+  print: {
+    de: 'Flach drucken. Über die Steckerspitze auf das Gehäuse schieben und mit einer kurzen M3-Schraube leicht festklemmen.',
+    en: 'Print flat. Slide it over the plug tip onto the housing and clamp it gently with a short M3 screw.',
+  },
+  params: [
+    p('width', 'Breite des Steckergehäuses', 'Plug housing width', 7, 18, 0.1, 11),
+    p('thickness', 'Dicke des Steckergehäuses', 'Plug housing thickness', 3, 10, 0.1, 6),
+  ],
+  build(wasm, keep, v, clearance) {
+    const w = v.width + clearance;
+    const t = v.thickness + clearance;
+    const x = w / 2 + 12;
+    const outline = keep(keep(circle(wasm, keep, 9, -x).add(circle(wasm, keep, 9, x))).hull());
+    const loops = keep(keep(outline.subtract(circle(wasm, keep, 5.5, -x))).subtract(circle(wasm, keep, 5.5, x)));
+    const body = keep(loops.extrude(PLUG_HEIGHT));
+    const slot = box(wasm, keep, [w, t, PLUG_HEIGHT + 2], [-w / 2, -t / 2, -1]);
+    // Pilot hole for an M3 screw that clamps the plug, so the grip cannot slide off when pulled.
+    const pilot = keep(keep(keep(wasm.Manifold.cylinder(20, 1.3, 1.3, 32)).rotate([-90, 0, 0])).translate([0, 0, PLUG_HEIGHT / 2]));
+    return keep(keep(body.subtract(slot)).subtract(pilot));
+  },
+  item(wasm, keep, v, _clearance, grow) {
+    const w = v.width + grow;
+    const t = v.thickness + grow;
+    return box(wasm, keep, [w, t, 40], [-w / 2, -t / 2, -15]);
+  },
+};
+
+const STRAW_HEIGHT = 18;
+const RIM_DEPTH = 12;
+
+const strawHolder: Aid = {
+  id: 'straw',
+  name: { de: 'Strohhalmhalter', en: 'Straw holder' },
+  help: {
+    de: 'Hält den Strohhalm am Becherrand, damit er nicht wegrutscht.',
+    en: 'Keeps a straw in place on the rim of a cup.',
+  },
+  print: {
+    de: 'Mit dem Schlitz nach oben drucken. Umgedreht auf den Becherrand stecken.',
+    en: 'Print with the slot facing up. Turn it over and push it onto the cup rim.',
+  },
+  params: [
+    p('straw', 'Durchmesser des Strohhalms', 'Straw diameter', 5, 12, 0.1, 7),
+    p('rim', 'Dicke des Becherrands', 'Cup rim thickness', 1, 6, 0.1, 3),
+  ],
+  build(wasm, keep, v, clearance) {
+    const rim = v.rim + clearance;
+    const hole = (v.straw + clearance) / 2;
+    const inner = rim + 6;
+    const centre = inner + hole;
+    const plate = keep(keep(wasm.CrossSection.square([inner, 16])).translate([0, -8]));
+    const outline = keep(keep(plate.add(circle(wasm, keep, hole + 3, centre))).hull());
+    const body = keep(outline.extrude(STRAW_HEIGHT));
+    const slot = box(wasm, keep, [rim, 40, RIM_DEPTH + 1], [3, -20, STRAW_HEIGHT - RIM_DEPTH]);
+    const bore = cylinder(wasm, keep, STRAW_HEIGHT + 2, hole, [centre, 0, -1]);
+    return keep(keep(body.subtract(slot)).subtract(bore));
+  },
+  item(wasm, keep, v, clearance, grow) {
+    const rim = v.rim + grow;
+    const centre = v.rim + clearance + 6 + (v.straw + clearance) / 2;
+    const wall = box(wasm, keep, [rim, 30, RIM_DEPTH], [3 + (v.rim + clearance - rim) / 2, -15, STRAW_HEIGHT - RIM_DEPTH]);
+    return keep(wall.add(cylinder(wasm, keep, 60, (v.straw + grow) / 2, [centre, 0, -20])));
+  },
+};
+
 /** The region of each part that decides whether it fits: [corner, size]. */
 const PROBES: Record<string, (v: Values) => [[number, number, number], [number, number, number]]> = {
   key: () => [[0, -50, 0], [3, 100, 50]],
@@ -409,6 +483,8 @@ const PROBES: Record<string, (v: Values) => [[number, number, number], [number, 
   handle: (v) => [[-50, -50, v.length - 6], [100, 100, 6]],
   opener: (v) => [[-35, -35, v.capHeight - 4], [70, 70, 5]],
   cards: () => [[0, -10, 0], [15, 100, 60]],
+  usb: () => [[-50, -20, 0], [100, 40, 3]],
+  straw: () => [[-10, -30, 3], [60, 60, 5]],
   tube: () => [[-50, -10, 0], [100, 20, 3]],
   ticket: () => [[-40, -10, GRIP_HEIGHT - 5], [80, 20, 5]],
 };
@@ -422,7 +498,7 @@ export function buildProbe(wasm: ManifoldToplevel, keep: Keep, aid: Aid, v: Valu
   return keep(slice.translate([0, 0, -slice.boundingBox().min[2]]));
 }
 
-export const AIDS: Aid[] = [keyTurner, penGrip, handle, zipperPull, cardHolder, bottleOpener, bagCarrier, cardGrip, tubeKey, ringPull];
+export const AIDS: Aid[] = [keyTurner, penGrip, handle, zipperPull, cardHolder, bottleOpener, bagCarrier, cardGrip, tubeKey, ringPull, plugGrip, strawHolder];
 
 export const defaults = (aid: Aid): Values => Object.fromEntries(aid.params.map((q) => [q.id, q.value]));
 
