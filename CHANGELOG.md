@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1
+
+- Photo measuring: tall photos no longer push the buttons off a phone screen
+
 ## 2.0.0
 
 - Problem finder: start from what is difficult

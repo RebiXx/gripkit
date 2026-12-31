@@ -58,7 +58,7 @@ button:disabled { opacity: .5; cursor: wait; }
 
 dialog { width: min(40rem, 94vw); max-height: 92vh; overflow: auto; color: CanvasText; background: Canvas; }
 dialog select, dialog input { display: block; max-width: 100%; margin-bottom: .6rem; }
-#photo-canvas { display: block; width: 100%; height: auto; margin-bottom: .6rem; cursor: crosshair; touch-action: manipulation; }
+#photo-canvas { display: block; max-width: 100%; max-height: 45vh; margin-inline: auto; margin-bottom: .6rem; cursor: crosshair; touch-action: manipulation; }
 
 .settings { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; }
 #finder { width: 100%; min-height: 52px; padding: 0 .6rem; font: inherit; color: var(--ink); background: var(--card); border: 2px solid var(--accent); border-radius: 14px; }

@@ -86,6 +86,11 @@ try {
   await phone.reload();
   await phone.locator('#download:enabled').waitFor();
   await phone.context().setOffline(false);
+  await phone.locator('#photo-open').click();
+  await phone.locator('#photo-file').setInputFiles('docs/accessible.png'); // a tall photo
+  await phone.waitForFunction(() => document.querySelector('#photo-canvas').width > 0);
+  const apply = await phone.locator('#photo-apply').boundingBox();
+  assert.ok(apply.y + apply.height <= 800, 'photo buttons are off screen with a tall photo');
   assert.deepEqual(problems, []);
   console.log('E2E passed');
 } finally {
