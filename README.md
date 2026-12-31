@@ -5,7 +5,7 @@
 
 For people who find small things hard to hold or turn, for example with arthritis, tremor or after a stroke, and for those who help them.
 
-> **Status:** early version (v0.9.0). Geometry is checked by automated tests. **Nothing has been printed or tested with users yet.** [Feedback is what this project needs most.](#feedback)
+> **Status:** version 1.0.0, feature complete for a first release. Geometry is checked by automated tests. **Nothing has been printed or tested with users yet.** [Feedback is what this project needs most.](#feedback)
 
 **[▶ Try it in your browser](https://rebixx.github.io/gripkit/)**
 
@@ -59,7 +59,7 @@ Not a medical device. Not for hot, sharp or safety-critical use. 3D prints have 
 
 ## Feedback
 
-Open an issue and tell us: which aid, your printer and material, did it fit, did it help, what should change. Please do not include health details you do not want to be public.
+Use **Send a print report** in the app, or open an issue, and tell us: which aid, your printer and material, did it fit, did it help, what should change. Please do not include health details you do not want to be public.
 
 ## Contributing
 

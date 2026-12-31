@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0
+
+- First complete release: twelve adjustable aids, fit test pieces, share links, print reports
+- Still not printed or tested with users
+
 ## 0.9.0
 
 - Button to send a print report with the current aid and measurements
