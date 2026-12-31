@@ -40,6 +40,18 @@ try {
   for (const x of [20, 220, 40, 140]) await canvas.click({ position: { x, y: 50 } });
   assert.match(await page.locator('#photo-step').textContent(), /4[23]\.\d mm/);
   await page.locator('#photo-close').click();
+  await page.locator('#finder').selectOption('tube');
+  assert.equal(await page.locator('[data-aid="tube"]').getAttribute('aria-pressed'), 'true');
+  await page.screenshot({ path: 'docs/finder.png' });
+  await page.locator('[data-aid="opener"]').click();
+  await page.locator('#photo-open').click();
+  await page.locator('#photo-file').setInputFiles('docs/pen.png');
+  await page.waitForFunction(() => document.querySelector('#photo-canvas').width > 0);
+  await page.locator('#photo-canvas').click({ position: { x: 30, y: 30 } });
+  const second = await page.locator('#photo-step').textContent();
+  await page.locator('#photo-undo').click();
+  assert.notEqual(await page.locator('#photo-step').textContent(), second);
+  await page.locator('#photo-close').click();
   const [probe] = await Promise.all([page.waitForEvent('download'), page.locator('#probe').click()]);
   assert.equal(probe.suggestedFilename(), 'gripkit-opener-test.stl');
   await page.locator('[data-aid="pen"]').click();
@@ -65,6 +77,15 @@ try {
   const phone = await open({ width: 360, height: 800 });
   const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.ok(overflow <= 0, `mobile layout overflows by ${overflow}px`);
+  await phone.locator('#big').click();
+  await phone.locator('#contrast').click();
+  assert.ok((await phone.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, 'large text overflows on a phone');
+  await phone.screenshot({ path: 'docs/accessible.png' });
+  await phone.waitForFunction(() => document.documentElement.dataset.offline === 'ready');
+  await phone.context().setOffline(true);
+  await phone.reload();
+  await phone.locator('#download:enabled').waitFor();
+  await phone.context().setOffline(false);
   assert.deepEqual(problems, []);
   console.log('E2E passed');
 } finally {

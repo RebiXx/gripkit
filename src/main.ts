@@ -6,6 +6,7 @@ import { toStl } from './stl';
 import { icon } from './icons';
 import './style.css';
 import './photo';
+import './extras';
 import { createViewer, type View } from './viewer';
 import { volume } from './volume';
 

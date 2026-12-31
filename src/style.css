@@ -59,3 +59,12 @@ button:disabled { opacity: .5; cursor: wait; }
 dialog { width: min(40rem, 94vw); max-height: 92vh; overflow: auto; color: CanvasText; background: Canvas; }
 dialog select, dialog input { display: block; max-width: 100%; margin-bottom: .6rem; }
 #photo-canvas { display: block; width: 100%; height: auto; margin-bottom: .6rem; cursor: crosshair; touch-action: manipulation; }
+
+.settings { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; }
+#finder { width: 100%; min-height: 52px; padding: 0 .6rem; font: inherit; color: var(--ink); background: var(--card); border: 2px solid var(--accent); border-radius: 14px; }
+html.big body { font-size: 22px; }
+html.big #aids button, html.big .toolbar button, html.big .safety, html.big header p { font-size: 1rem; }
+html.contrast { --bg: #000; --panel: #000; --card: #000; --ink: #fff; --muted: #fff; --line: #fff; --accent: #ffd400; --glow: transparent; --warm: #0ff; --warn-bg: #000; --stage: #000; }
+html.contrast button[aria-pressed='true'], html.contrast .primary { color: #000; }
+@media (max-width: 600px) { header { flex-wrap: wrap; } .settings { justify-content: flex-start; } }
+#photo-canvas { touch-action: none; }

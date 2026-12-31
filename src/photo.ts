@@ -13,6 +13,7 @@ const TEXT = {
     result: 'Gemessen: ca. {mm} mm. Bitte nachprüfen, ein Foto ist ungenau, besonders bei kleinen Maßen.',
     range: ' Erlaubt sind {min} bis {max} mm, der Wert wird angepasst.',
     apply: 'Übernehmen',
+    undo: 'Letzten Punkt entfernen',
     again: 'Neu antippen',
     close: 'Schließen',
   },
@@ -28,6 +29,7 @@ const TEXT = {
     result: 'Measured: about {mm} mm. Please check it, photos are inexact, especially for small sizes.',
     range: ' Allowed are {min} to {max} mm, the value will be adjusted.',
     apply: 'Use value',
+    undo: 'Remove last point',
     again: 'Tap again',
     close: 'Close',
   },
@@ -79,6 +81,7 @@ $('#photo-open').addEventListener('click', () => {
   const t = text();
   $('#photo-intro').textContent = t.intro;
   apply.textContent = t.apply;
+  $('#photo-undo').textContent = t.undo;
   $('#photo-again').textContent = t.again;
   $('#photo-close').textContent = t.close;
   target.replaceChildren(
@@ -106,13 +109,56 @@ file.addEventListener('change', async () => {
   draw();
 });
 
-canvas.addEventListener('click', (event) => {
-  if (points.length === 4) return;
+const position = (event: PointerEvent): Point => {
   const box = canvas.getBoundingClientRect();
-  points.push([
-    ((event.clientX - box.left) / box.width) * canvas.width,
-    ((event.clientY - box.top) / box.height) * canvas.height,
-  ]);
+  return [((event.clientX - box.left) / box.width) * canvas.width, ((event.clientY - box.top) / box.height) * canvas.height];
+};
+
+/** Magnified view of the spot under the finger, shown in the corner away from it. */
+function loupe([x, y]: Point) {
+  draw();
+  const r = canvas.width / 7;
+  const cx = x < canvas.width / 2 ? canvas.width - r : r;
+  context.save();
+  context.beginPath();
+  context.arc(cx, r, r, 0, Math.PI * 2);
+  context.clip();
+  context.fillStyle = '#000';
+  context.fill();
+  context.drawImage(canvas, x - r / 4, y - r / 4, r / 2, r / 2, cx - r, 0, r * 2, r * 2);
+  context.strokeStyle = '#ff2d55';
+  context.lineWidth = Math.max(1, canvas.width / 600);
+  context.beginPath();
+  context.moveTo(cx - r / 3, r);
+  context.lineTo(cx + r / 3, r);
+  context.moveTo(cx, r - r / 3);
+  context.lineTo(cx, r + r / 3);
+  context.stroke();
+  context.restore();
+}
+
+let aiming = false;
+canvas.addEventListener('pointerdown', (event) => {
+  if (!image || points.length === 4) return;
+  aiming = true;
+  canvas.setPointerCapture(event.pointerId);
+  loupe(position(event));
+});
+canvas.addEventListener('pointermove', (event) => {
+  if (aiming) loupe(position(event));
+});
+canvas.addEventListener('pointerup', (event) => {
+  if (!aiming) return;
+  aiming = false;
+  points.push(position(event));
+  draw();
+});
+canvas.addEventListener('pointercancel', () => {
+  aiming = false;
+  draw();
+});
+$('#photo-undo').addEventListener('click', () => {
+  points.pop();
   draw();
 });
 

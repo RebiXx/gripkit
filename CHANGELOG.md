@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0
+
+- Problem finder: start from what is difficult
+- Large text and high contrast
+- Works offline and can be installed
+- Photo measuring: magnifier and undo
+
 ## 1.1.0
 
 - Measure with a phone photo, using a bank-card-sized card as reference

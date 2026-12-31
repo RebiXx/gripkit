@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Parametric 3D-printable grip aids: key turner, pen grip, built-up handle, zipper pull, card holder, bottle opener, bag carrier, card grip, tube squeezer, ring pull opener, plug grip, straw holder." />
     <meta name="color-scheme" content="dark light" />
-    <link rel="icon" href="data:,"  />
+    <link rel="icon" href="./icon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <title>GripKit</title>
   </head>
   <body>
@@ -14,10 +15,16 @@
         <h1 data-t="title">GripKit</h1>
         <p data-t="intro"></p>
       </div>
-      <button id="language" data-t="other"></button>
+      <div class="settings">
+        <button id="big" aria-pressed="false"></button>
+        <button id="contrast" aria-pressed="false"></button>
+        <button id="language" data-t="other"></button>
+      </div>
     </header>
     <main>
       <section class="panel">
+        <h2><label id="finder-label" for="finder"></label></h2>
+        <select id="finder"></select>
         <h2 data-t="choose"></h2>
         <div id="filter" class="filter"></div>
         <div id="aids" class="choices"></div>
@@ -60,6 +67,7 @@
       <p id="photo-step" role="status"></p>
       <canvas id="photo-canvas"></canvas>
       <button id="photo-apply"></button>
+      <button id="photo-undo"></button>
       <button id="photo-again"></button>
       <button id="photo-close"></button>
     </dialog>

@@ -5,11 +5,18 @@
 
 For people who find small things hard to hold or turn, for example with arthritis, tremor or after a stroke, and for those who help them.
 
-> **Status:** version 1.1.0, feature complete for a first release. Geometry is checked by automated tests. **Nothing has been printed or tested with users yet.** [Feedback is what this project needs most.](#feedback)
+> **Status:** version 2.0.0, feature complete for a first release. Geometry is checked by automated tests. **Nothing has been printed or tested with users yet.** [Feedback is what this project needs most.](#feedback)
 
 **[▶ Try it in your browser](https://rebixx.github.io/gripkit/)**
 
 ![Key turner in GripKit](docs/key.png)
+
+## Made to be easy
+
+- **Start from the problem:** pick what is difficult and get the matching aid.
+- **Large text** and **high contrast** switches.
+- **Works offline** after the first visit and can be installed on a phone.
+- **Measure with a photo**, with a magnifier for exact points.
 
 ## Aids
 
