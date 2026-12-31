@@ -14,4 +14,7 @@ export const PROBLEMS: { aid: string; text: Record<Lang, string> }[] = [
   { aid: 'ringpull', text: { de: 'Die Lasche an der Dose anheben', en: 'Lifting the pull tab on a can' } },
   { aid: 'usb', text: { de: 'Das Ladekabel abziehen', en: 'Pulling out a charging cable' } },
   { aid: 'straw', text: { de: 'Trinken, der Strohhalm rutscht weg', en: 'Drinking, the straw keeps moving' } },
+  { aid: 'jar', text: { de: 'Ein Glas mit Schraubdeckel öffnen', en: 'Opening a jar' } },
+  { aid: 'pill', text: { de: 'Tabletten aus dem Blister drücken', en: 'Pushing tablets out of a blister pack' } },
+  { aid: 'knob', text: { de: 'Einen Drehknopf drehen', en: 'Turning a knob' } },
 ];

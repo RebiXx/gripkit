@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.0.0
+
+- New aids: jar opener, pill pusher and knob turner (not yet printed)
+- Printer setup: print a test piece once and use the fitting clearance for all aids
+- 3MF download in addition to STL
+- My parts: save measurements under a name, kept in the browser
+- Step navigation, skip button, plus and minus buttons, automated accessibility check
+- Photo dialog: buttons stay reachable with large text on a phone
+
 ## 2.0.1
 
 - Photo measuring: tall photos no longer push the buttons off a phone screen

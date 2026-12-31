@@ -34,7 +34,7 @@ button:disabled { opacity: .5; cursor: wait; }
 #help { color: var(--muted); }
 .actions { margin-top: .6rem; }
 .wide { width: 100%; margin-top: .6rem; }
-.field { display: grid; grid-template-columns: 1fr 6rem; align-items: center; gap: 0 .75rem; margin-bottom: .75rem; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 .75rem; margin-bottom: .75rem; }
 .field input[type='number'] { width: 100%; padding: 0 .5rem; }
 .field input[type='range'] { grid-column: 1 / -1; width: 100%; height: 32px; accent-color: var(--accent); }
 .primary { width: 100%; margin-top: 1rem; font-weight: 700; min-height: 58px; }
@@ -54,6 +54,20 @@ button:disabled { opacity: .5; cursor: wait; }
   .preview { position: relative; order: -1; height: 68vh; min-height: 460px; border-left: 0; border-bottom: 1px solid var(--line); }
 }
 @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+.skip { position: absolute; left: 1rem; top: -10rem; z-index: 10; }
+.skip:focus { top: 1rem; }
+.steps { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; padding: .6rem 0; background: var(--panel); }
+.steps button { min-width: 0; padding: .3rem; font-size: .9rem; overflow-wrap: anywhere; }
+h2[tabindex] { scroll-margin-top: 5rem; }
+.stepper { display: flex; gap: .3rem; }
+.stepper button { min-width: 48px; padding: 0; font-weight: 700; }
+.field .stepper input[type='number'] { width: 5.5rem; min-width: 0; }
+details { margin-top: .8rem; padding: .5rem .8rem; border: 2px solid var(--line); border-radius: 14px; }
+summary { min-height: 40px; cursor: pointer; font-weight: 600; }
+details input, details select { width: 100%; min-height: 48px; font: inherit; color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 0 .6rem; }
+#part-list { list-style: none; padding: 0; }
+#part-list li { display: flex; gap: .4rem; margin-top: .4rem; }
+#part-list li button:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 #report { display: block; margin-top: .6rem; text-align: center; color: inherit; } 
 
 dialog { width: min(40rem, 94vw); max-height: 92vh; overflow: auto; color: CanvasText; background: Canvas; }
@@ -68,3 +82,5 @@ html.contrast { --bg: #000; --panel: #000; --card: #000; --ink: #fff; --muted: #
 html.contrast button[aria-pressed='true'], html.contrast .primary { color: #000; }
 @media (max-width: 600px) { header { flex-wrap: wrap; } .settings { justify-content: flex-start; } }
 #photo-canvas { touch-action: none; }
+.dialog-actions { position: sticky; bottom: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; padding: .4rem 0; background: Canvas; }
+.dialog-actions button { min-width: 0; overflow-wrap: anywhere; }

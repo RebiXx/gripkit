@@ -11,6 +11,9 @@ const PATHS: Record<string, string> = {
   ringpull: '<path d="M3 15h18a3 3 0 0 0 0-6h-9z"/><circle cx="18" cy="12" r="1"/>',
   usb: '<rect x="2" y="8" width="20" height="8" rx="4"/><path d="M9 11h6v2H9z"/>',
   straw: '<path d="M14 3v18M17 3v18M5 9v11h9M9 9v7h5M5 9h4"/>',
+  jar: '<circle cx="9" cy="12" r="7"/><circle cx="9" cy="12" r="4" stroke-dasharray="2 2"/><path d="M15 10h6a2 2 0 0 1 0 4h-6"/>',
+  pill: '<path d="M5 3h14v4H5zM9 7l1 9h4l1-9"/><ellipse cx="12" cy="20" rx="4" ry="2"/>',
+  knob: '<circle cx="8" cy="12" r="6"/><path d="M5 10h6v4H5z"/><path d="M14 10h6a2 2 0 0 1 0 4h-6"/>',
   opener: '<circle cx="8" cy="12" r="5"/><circle cx="8" cy="12" r="2.5"/><path d="M13 10h7a2 2 0 0 1 0 4h-7"/>',
 };
 

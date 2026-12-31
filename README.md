@@ -66,6 +66,13 @@ Not a medical device. Not for hot, sharp or safety-critical use. 3D prints have 
 
 [Makers Making Change](https://www.makersmakingchange.com/) offers a library of open assistive device designs. GripKit focuses on adjusting a few simple aids to your own measurements in the browser.
 
+## New in 3.0
+
+- Three more aids, 15 in total: jar opener, pill pusher and knob turner. None of them has been printed or tried yet.
+- **Set up your printer:** print one test piece, pick the hole the pin fits, and that clearance is used for every aid.
+- **My parts** saves measurements under a name, only in your browser.
+- Download as STL or 3MF.
+
 ## Feedback
 
 Use **Send a print report** in the app, or open an issue, and tell us: which aid, your printer and material, did it fit, did it help, what should change. Please do not include health details you do not want to be public.

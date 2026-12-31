@@ -3,6 +3,8 @@ import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import { AIDS, buildProbe, clamp, defaults, hasProbe, toMeshData, withKernel, type Aid, type Lang, type MeshData, type Param } from './aids';
 import { CLEARANCE, decode, encode, type State } from './state';
 import { toStl } from './stl';
+import { to3mf } from './threemf';
+import { loadClearance, renderPersonal, setupPersonal } from './personal';
 import { icon } from './icons';
 import './style.css';
 import './photo';
@@ -20,6 +22,13 @@ const UI = {
     measure: 'Maße in Millimetern',
     clearance: 'Spielraum (größer = lockerer)',
     download: 'STL herunterladen',
+    download3mf: 'Als 3MF herunterladen',
+    step1: '1 · Wählen',
+    step2: '2 · Messen',
+    step3: '3 · Drucken',
+    skip: 'Zum Inhalt springen',
+    less: 'kleiner',
+    more: 'größer',
     probe: 'Erst Passung testen (kleines Teilstück)',
     share: 'Link kopieren',
     photo: 'Ohne Messschieber: per Foto messen',
@@ -52,6 +61,13 @@ const UI = {
     measure: 'Measurements in millimetres',
     clearance: 'Clearance (larger = looser)',
     download: 'Download STL',
+    download3mf: 'Download as 3MF',
+    step1: '1 · Choose',
+    step2: '2 · Measure',
+    step3: '3 · Print',
+    skip: 'Skip to content',
+    less: 'smaller',
+    more: 'larger',
     probe: 'Test the fit first (small piece)',
     share: 'Copy link',
     photo: 'No caliper? Measure with a photo',
@@ -81,7 +97,7 @@ const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>
 
 let lang: Lang = navigator.language.startsWith('de') ? 'de' : 'en';
 let aid: Aid = AIDS[0];
-let clearance = 0.4;
+let clearance = loadClearance();
 let travelOnly = false;
 const TRAVEL = ['zipper', 'bag', 'ticket', 'tube', 'usb', 'straw'];
 const values = new Map(AIDS.map((a) => [a.id, defaults(a)]));
@@ -163,7 +179,7 @@ function slider(param: Param, label: string, value: number, onChange: (value: nu
   const row = document.createElement('div');
   row.className = 'field';
   const id = `field-${param.id}`;
-  row.innerHTML = `<label for="${id}"></label><input type="number" id="${id}"><input type="range" tabindex="-1" aria-hidden="true">`;
+  row.innerHTML = `<label for="${id}"></label><div class="stepper"><button type="button">−</button><input type="number" id="${id}"><button type="button">+</button></div><input type="range" tabindex="-1" aria-hidden="true">`;
   row.querySelector('label')!.textContent = label;
   const [number, range] = row.querySelectorAll('input');
   for (const input of [number, range]) {
@@ -175,6 +191,14 @@ function slider(param: Param, label: string, value: number, onChange: (value: nu
   range.addEventListener('input', () => {
     number.value = range.value;
     onChange(range.valueAsNumber);
+  });
+  row.querySelectorAll('button').forEach((button, i) => {
+    button.setAttribute('aria-label', `${label}: ${i ? UI[lang].more : UI[lang].less}`);
+    button.addEventListener('click', () => {
+      if (i) number.stepUp();
+      else number.stepDown();
+      number.dispatchEvent(new Event('change'));
+    });
   });
   number.addEventListener('change', () => {
     const next = clamp(param, number.valueAsNumber);
@@ -202,11 +226,13 @@ function update(reframe = false) {
     // Solid volume times the density of PLA; real prints with infill use less.
     $('#weight').textContent = UI[lang].weight.replace('{g}', String(Math.ceil((volume(current.positions) / 1000) * 1.24)));
     $<HTMLButtonElement>('#download').disabled = false;
+    $<HTMLButtonElement>('#download-3mf').disabled = false;
     $<HTMLButtonElement>('#probe').disabled = false;
   } catch (error) {
     console.error(error);
     $('#status').textContent = UI[lang].failed;
     $<HTMLButtonElement>('#download').disabled = true;
+    $<HTMLButtonElement>('#download-3mf').disabled = true;
     $<HTMLButtonElement>('#probe').disabled = true;
   }
 }
@@ -267,6 +293,7 @@ function renderPanel() {
     );
   }
   $('#fields').replaceChildren(...fields);
+  renderPersonal(lang);
 }
 
 $('#language').addEventListener('click', () => {
@@ -287,7 +314,7 @@ $('#share').addEventListener('click', async () => {
 
 $('#reset').addEventListener('click', () => {
   values.set(aid.id, defaults(aid));
-  clearance = CLEARANCE.value;
+  clearance = loadClearance();
   $('#status').textContent = '';
   renderPanel();
   update(true);
@@ -300,17 +327,47 @@ window.addEventListener('hashchange', () => {
   update(true);
 });
 
-function download(mesh: MeshData, name: string) {
-  const url = URL.createObjectURL(new Blob([toStl(mesh.positions)], { type: 'model/stl' }));
+function download(mesh: MeshData, name: string, format: 'stl' | '3mf' = 'stl') {
+  const data = format === 'stl' ? toStl(mesh.positions) : to3mf(mesh.positions);
+  const url = URL.createObjectURL(new Blob([data], { type: `model/${format}` }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = `${name}.stl`;
+  link.download = `${name}.${format}`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 $('#download').addEventListener('click', () => {
   if (current) download(current, `gripkit-${aid.id}`);
+});
+
+$('#download-3mf').addEventListener('click', () => {
+  if (current) download(current, `gripkit-${aid.id}`, '3mf');
+});
+
+for (const button of document.querySelectorAll<HTMLElement>('[data-step]')) {
+  button.addEventListener('click', () => {
+    const target = $(`#${button.dataset.step}`);
+    target.scrollIntoView({ block: 'start' });
+    target.focus({ preventScroll: true });
+  });
+}
+$('#skip').addEventListener('click', () => $('#finder').focus());
+
+setupPersonal({
+  kernel: () => kernel,
+  download: (mesh) => download(mesh, 'gripkit-calibration'),
+  state: () => encode({ aid, values: values.get(aid.id)!, clearance }),
+  load(text) {
+    apply(decode(text));
+    renderPanel();
+    update(true);
+  },
+  calibrate(value) {
+    clearance = value;
+    renderPanel();
+    update();
+  },
 });
 
 $('#probe').addEventListener('click', () => {

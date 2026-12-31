@@ -478,8 +478,104 @@ const strawHolder: Aid = {
 };
 
 /** The region of each part that decides whether it fits: [corner, size]. */
+const jarOpener: Aid = {
+  id: 'jar',
+  name: { de: 'Glasöffner', en: 'Jar opener' },
+  help: {
+    de: 'Ein großer Schlüssel für Schraubdeckel von Gläsern. Der lange Hebel spart Kraft.',
+    en: 'A large wrench for screw lids on jars. The long lever saves strength.',
+  },
+  print: {
+    de: 'Flach drucken, mit 4 Wänden. Von oben auf den Deckel setzen und am Hebel drehen. Ein fest sitzendes Vakuumglas kann trotzdem zu schwer sein.',
+    en: 'Print flat with 4 walls. Put it on the lid from above and turn the lever. A tight vacuum jar may still be too hard.',
+  },
+  params: [
+    p('lid', 'Durchmesser des Deckels', 'Lid diameter', 40, 90, 0.5, 66),
+    p('lidHeight', 'Höhe des Deckels', 'Lid height', 8, 20, 0.5, 12),
+    p('length', 'Länge des Hebels', 'Lever length', 90, 150, 5, 120),
+  ],
+  build(wasm, keep, v, clearance) {
+    const radius = (v.lid + clearance) / 2;
+    const height = v.lidHeight + 2;
+    const outline = keep(keep(circle(wasm, keep, radius + 7).add(circle(wasm, keep, 12, v.length))).hull());
+    // The teeth are cut out of the bore in 2D, which is much faster than adding them one by one in 3D.
+    const count = Math.round((radius * Math.PI * 2) / 6);
+    const teeth = Array.from({ length: count }, (_, i) => {
+      const a = (i / count) * Math.PI * 2;
+      return keep(keep(wasm.CrossSection.circle(1, 16)).translate([Math.cos(a) * (radius + 1), Math.sin(a) * (radius + 1)]));
+    });
+    const bore = keep(circle(wasm, keep, radius + 1).subtract(keep(wasm.CrossSection.union(teeth))));
+    const pocket = keep(keep(bore.extrude(height)).translate([0, 0, 3]));
+    const body = keep(keep(outline.extrude(height)).subtract(pocket));
+    return keep(body.subtract(cylinder(wasm, keep, 5, radius - 6, [0, 0, -1])));
+  },
+  item(wasm, keep, v, _clearance, grow) {
+    return cylinder(wasm, keep, v.lidHeight, (v.lid + grow) / 2, [0, 0, 3]);
+  },
+};
+
+const pillPusher: Aid = {
+  id: 'pill',
+  name: { de: 'Tablettendrücker', en: 'Pill pusher' },
+  help: {
+    de: 'Ein breiter Stempel, um Tabletten mit der Handfläche aus dem Blister zu drücken.',
+    en: 'A wide plunger to push tablets out of a blister pack with the palm of your hand.',
+  },
+  print: {
+    de: 'Mit der breiten Seite auf dem Druckbett drucken. Blister mit der Folie nach unten über eine Schale halten und drücken. Vorher in der Apotheke fragen, ob deine Tablette das verträgt.',
+    en: 'Print with the wide side on the bed. Hold the blister foil side down over a bowl and press. Ask your pharmacist first whether your tablet can take this.',
+  },
+  params: [
+    p('tablet', 'Durchmesser der Tablette', 'Tablet diameter', 5, 20, 0.5, 10),
+    p('palm', 'Breite der Druckfläche', 'Width of the palm rest', 35, 60, 1, 45),
+    p('reach', 'Länge des Stempels', 'Plunger length', 15, 35, 1, 22),
+  ],
+  build(wasm, keep, v) {
+    const palm = v.palm / 2;
+    const tip = v.tablet * 0.4;
+    const rim = keep(wasm.Manifold.cylinder(3, palm - 3, palm, SEGMENTS));
+    const disc = cylinder(wasm, keep, 5, palm, [0, 0, 3]);
+    const stem = keep(keep(wasm.Manifold.cylinder(v.reach, tip + 5, tip, SEGMENTS)).translate([0, 0, 8]));
+    return keep(keep(rim.add(disc)).add(stem));
+  },
+};
+
+const knobTurner: Aid = {
+  id: 'knob',
+  name: { de: 'Drehknopf-Hebel', en: 'Knob turner' },
+  help: {
+    de: 'Ein Hebel für Drehknöpfe mit Griffsteg, zum Beispiel an Heizung, Waschmaschine oder Herd.',
+    en: 'A lever for knobs with a raised bar, for example on heaters, washing machines or cookers.',
+  },
+  print: {
+    de: 'Flach in PETG drucken. Nur auf kalte Knöpfe stecken und danach wieder abnehmen, nie am Herd stecken lassen.',
+    en: 'Print flat in PETG. Only put it on cold knobs and take it off afterwards, never leave it on a cooker.',
+  },
+  params: [
+    p('barLength', 'Länge des Griffstegs', 'Length of the bar', 20, 55, 0.5, 40),
+    p('barWidth', 'Breite des Griffstegs', 'Width of the bar', 5, 20, 0.5, 10),
+    p('depth', 'Höhe des Griffstegs', 'Height of the bar', 8, 20, 0.5, 12),
+    p('length', 'Länge des Hebels', 'Lever length', 70, 130, 5, 90),
+  ],
+  build(wasm, keep, v, clearance) {
+    const l = v.barLength + clearance;
+    const w = v.barWidth + clearance;
+    const radius = Math.hypot(l, w) / 2 + 4;
+    const outline = keep(keep(circle(wasm, keep, radius).add(circle(wasm, keep, 12, v.length))).hull());
+    const slot = box(wasm, keep, [l, w, v.depth + 1], [-l / 2, -w / 2, 3]);
+    return keep(keep(outline.extrude(v.depth + 3)).subtract(slot));
+  },
+  item(wasm, keep, v, _clearance, grow) {
+    const l = v.barLength + grow;
+    const w = v.barWidth + grow;
+    return box(wasm, keep, [l, w, v.depth], [-l / 2, -w / 2, 3]);
+  },
+};
+
 const PROBES: Record<string, (v: Values) => [[number, number, number], [number, number, number]]> = {
   key: () => [[0, -50, 0], [3, 100, 50]],
+  jar: (v) => [[-60, -60, v.lidHeight - 1], [60 + v.lid / 2 + 7, 120, 3]],
+  knob: (v) => [[-35, -35, v.depth], [70, 70, 3]],
   pen: () => [[-50, -50, 0], [100, 100, 6]],
   handle: (v) => [[-50, -50, v.length - 6], [100, 100, 6]],
   opener: (v) => [[-35, -35, v.capHeight - 4], [70, 70, 5]],
@@ -499,7 +595,7 @@ export function buildProbe(wasm: ManifoldToplevel, keep: Keep, aid: Aid, v: Valu
   return keep(slice.translate([0, 0, -slice.boundingBox().min[2]]));
 }
 
-export const AIDS: Aid[] = [keyTurner, penGrip, handle, zipperPull, cardHolder, bottleOpener, bagCarrier, cardGrip, tubeKey, ringPull, plugGrip, strawHolder];
+export const AIDS: Aid[] = [keyTurner, penGrip, handle, zipperPull, cardHolder, bottleOpener, bagCarrier, cardGrip, tubeKey, ringPull, plugGrip, strawHolder, jarOpener, pillPusher, knobTurner];
 
 export const defaults = (aid: Aid): Values => Object.fromEntries(aid.params.map((q) => [q.id, q.value]));
 

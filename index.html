@@ -3,13 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Parametric 3D-printable grip aids: key turner, pen grip, built-up handle, zipper pull, card holder, bottle opener, bag carrier, card grip, tube squeezer, ring pull opener, plug grip, straw holder." />
+    <meta name="description" content="Parametric 3D-printable grip aids: key turner, pen grip, built-up handle, zipper pull, card holder, bottle opener, bag carrier, card grip, tube squeezer, ring pull opener, plug grip, straw holder, jar opener, pill pusher, knob turner." />
     <meta name="color-scheme" content="dark light" />
     <link rel="icon" href="./icon.svg" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <title>GripKit</title>
   </head>
   <body>
+    <button id="skip" class="skip" data-t="skip"></button>
     <header>
       <div>
         <h1 data-t="title">GripKit</h1>
@@ -23,21 +24,44 @@
     </header>
     <main>
       <section class="panel">
-        <h2><label id="finder-label" for="finder"></label></h2>
+        <nav class="steps">
+          <button data-step="step-choose" data-t="step1"></button>
+          <button data-step="step-measure" data-t="step2"></button>
+          <button data-step="step-print" data-t="step3"></button>
+        </nav>
+        <h2 id="step-choose" tabindex="-1"><label id="finder-label" for="finder"></label></h2>
         <select id="finder"></select>
         <h2 data-t="choose"></h2>
         <div id="filter" class="filter"></div>
         <div id="aids" class="choices"></div>
         <p id="help"></p>
-        <h2 data-t="measure"></h2>
+        <h2 id="step-measure" tabindex="-1" data-t="measure"></h2>
         <button id="photo-open" class="wide" data-t="photo"></button>
         <div id="fields"></div>
+        <h2 id="step-print" tabindex="-1" data-t="step3"></h2>
         <button id="download" class="primary" data-t="download" disabled></button>
+        <button id="download-3mf" class="wide" data-t="download3mf" disabled></button>
         <button id="probe" class="wide" data-t="probe" disabled></button>
         <div class="choices actions">
           <button id="share" data-t="share"></button>
           <button id="reset" data-t="reset"></button>
         </div>
+        <details id="parts">
+          <summary id="parts-title"></summary>
+          <label id="part-name-label" for="part-name"></label>
+          <input id="part-name" maxlength="40" />
+          <button id="part-save" class="wide"></button>
+          <ul id="part-list"></ul>
+        </details>
+        <details id="calibration">
+          <summary id="cal-title"></summary>
+          <p id="cal-intro"></p>
+          <button id="cal-download" class="wide"></button>
+          <label id="cal-label" for="cal-choice"></label>
+          <select id="cal-choice"></select>
+          <button id="cal-apply" class="wide"></button>
+          <p id="cal-status" role="status"></p>
+        </details>
         <a id="report" data-t="report" target="_blank" rel="noopener"></a>
         <p id="status" role="status"></p>
         <h2 data-t="print"></h2>
@@ -45,7 +69,7 @@
         <p class="safety" data-t="safety"></p>
       </section>
       <section class="preview">
-        <div id="viewer" aria-label="3D"></div>
+        <div id="viewer" role="img" aria-label="3D"></div>
         <div class="toolbar">
           <button data-view="iso" data-t="iso"></button>
           <button data-view="top" data-t="top"></button>
@@ -66,10 +90,12 @@
       <select id="photo-target"></select>
       <p id="photo-step" role="status"></p>
       <canvas id="photo-canvas"></canvas>
+      <div class="dialog-actions">
       <button id="photo-apply"></button>
       <button id="photo-undo"></button>
       <button id="photo-again"></button>
       <button id="photo-close"></button>
+      </div>
     </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
